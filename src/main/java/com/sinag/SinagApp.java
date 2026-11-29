@@ -708,7 +708,7 @@ public class SinagApp extends JFrame {
     }
 
     // =========================================================================
-    // 3. UNIFIED CONTENT READER (Articles, Advisories, FAQs, Preparedness Guides)
+    // 3. UNIFIED CONTENT READER + ENLARGED POP-UP READER DIALOG
     // =========================================================================
 
     private void showContentPage(String contentType) {
@@ -935,15 +935,15 @@ public class SinagApp extends JFrame {
         scrollableContent.setLayout(new BoxLayout(scrollableContent, BoxLayout.Y_AXIS));
         scrollableContent.setBackground(Color.WHITE);
 
-        RoundedImagePreview readerImagePreview = new RoundedImagePreview();
-        readerImagePreview.setAlignmentX(Component.LEFT_ALIGNMENT);
+        RoundedImagePreview readerImagePreview = new RoundedImagePreview(620, 280);
+        readerImagePreview.setAlignmentX(Component.CENTER_ALIGNMENT);
         readerImagePreview.setVisible(false);
 
         JEditorPane readingPane = new JEditorPane("text/html", "");
         readingPane.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
         readingPane.setFont(new Font("SansSerif", Font.PLAIN, 14));
         readingPane.setForeground(TEXT_MAIN);
-        readingPane.setAlignmentX(Component.LEFT_ALIGNMENT);
+        readingPane.setAlignmentX(Component.CENTER_ALIGNMENT);
         readingPane.setEditable(false);
         readingPane.setOpaque(true);
         readingPane.setBackground(Color.WHITE);
@@ -965,7 +965,14 @@ public class SinagApp extends JFrame {
         PillButton statusPill = new PillButton(actionPillLabel, SOLAR_GOLD, SOLAR_GOLD_DK, NAVY_BOTTOM);
         statusPill.setFont(new Font("SansSerif", Font.BOLD, 12));
         statusPill.setBorder(new EmptyBorder(9, 18, 9, 18));
-        statusPill.addActionListener(e -> SwingUtilities.invokeLater(() -> contentScroll.getVerticalScrollBar().setValue(0)));
+        statusPill.addActionListener(e -> {
+            Content selected = itemList.getSelectedValue();
+            if (selected != null) {
+                openExpandedReaderDialog(selected);
+            } else {
+                JOptionPane.showMessageDialog(this, "Please select an item from the list first.");
+            }
+        });
         readerFooter.add(statusPill);
 
         readerCard.add(readerTopHeader, BorderLayout.NORTH);
@@ -975,27 +982,14 @@ public class SinagApp extends JFrame {
         itemList.addListSelectionListener(e -> {
             if (!e.getValueIsAdjusting() && itemList.getSelectedValue() != null) {
                 Content selected = itemList.getSelectedValue();
+                statusPill.setEnabled(true);
                 readerTitle.setText(selected.getTitle());
                 readerMeta.setText("📅  " + selected.getPublishedDate()
                         + "    |    🏷  " + selected.getCategory()
                         + "    |    🛡  Source: " + selected.getSource());
                 readingPane.setText(formatBodyAsHtml(selected.getBody()));
 
-                String imgPath = selected.getImagePath();
-                BufferedImage loadedImg = null;
-                if (imgPath != null && !imgPath.isBlank()) {
-                    try {
-                        if (imgPath.startsWith("data:image")) {
-                            String base64Data = imgPath.substring(imgPath.indexOf(",") + 1);
-                            byte[] imgBytes = Base64.getDecoder().decode(base64Data);
-                            loadedImg = ImageIO.read(new java.io.ByteArrayInputStream(imgBytes));
-                        } else if (new File(imgPath).exists()) {
-                            loadedImg = ImageIO.read(new File(imgPath));
-                        }
-                    } catch (Exception ignored) {
-                    }
-                }
-
+                BufferedImage loadedImg = decodeContentImage(selected.getImagePath());
                 if (loadedImg != null) {
                     readerImagePreview.setImage(loadedImg);
                     readerImagePreview.setVisible(true);
@@ -1025,7 +1019,9 @@ public class SinagApp extends JFrame {
                 }
                 if (!records.isEmpty()) {
                     itemList.setSelectedIndex(0);
+                    statusPill.setEnabled(true);
                 } else {
+                    statusPill.setEnabled(false);
                     readerTitle.setText("No matching records found");
                     readerMeta.setText("Try clearing your search keyword or selecting 'All' topics");
                     readingPane.setText(formatBodyAsHtml("No records matched your current filter criteria."));
@@ -1055,6 +1051,154 @@ public class SinagApp extends JFrame {
         switchMainPage(page);
     }
 
+    private BufferedImage decodeContentImage(String imgPath) {
+        if (imgPath == null || imgPath.isBlank()) return null;
+        try {
+            if (imgPath.startsWith("data:image")) {
+                String base64Data = imgPath.substring(imgPath.indexOf(",") + 1);
+                byte[] imgBytes = Base64.getDecoder().decode(base64Data);
+                return ImageIO.read(new java.io.ByteArrayInputStream(imgBytes));
+            } else if (new File(imgPath).exists()) {
+                return ImageIO.read(new File(imgPath));
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private void openExpandedReaderDialog(Content item) {
+        JDialog readerDialog = new JDialog(this, "SINAG Reader  •  " + item.getType(), true);
+        readerDialog.setSize(940, 720);
+        readerDialog.setMinimumSize(new Dimension(720, 520));
+        readerDialog.setLocationRelativeTo(this);
+        readerDialog.getContentPane().setBackground(BG_CANVAS);
+        readerDialog.setLayout(new BorderLayout());
+
+        JPanel outerShell = new JPanel(new BorderLayout(0, 14));
+        outerShell.setBackground(BG_CANVAS);
+        outerShell.setBorder(new EmptyBorder(18, 22, 18, 22));
+
+        // Top Navy Banner Header
+        JPanel topBanner = new JPanel(new BorderLayout(14, 0)) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, NAVY_TOP, getWidth(), 0, new Color(16, 68, 126)));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 18, 18);
+                g2.dispose();
+            }
+        };
+        topBanner.setOpaque(false);
+        topBanner.setBorder(new EmptyBorder(14, 20, 14, 20));
+
+        JLabel typeTag = new JLabel(item.getType().toUpperCase(), SwingConstants.CENTER) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(SOLAR_GOLD);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), getHeight(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        typeTag.setFont(new Font("SansSerif", Font.BOLD, 11));
+        typeTag.setForeground(NAVY_BOTTOM);
+        typeTag.setBorder(new EmptyBorder(5, 14, 5, 14));
+
+        JLabel metaHeader = new JLabel("📅  " + item.getPublishedDate()
+                + "    |    🏷  " + item.getCategory()
+                + "    |    🛡  Source: " + item.getSource());
+        metaHeader.setFont(new Font("SansSerif", Font.BOLD, 12));
+        metaHeader.setForeground(new Color(226, 238, 252));
+
+        topBanner.add(typeTag, BorderLayout.WEST);
+        topBanner.add(metaHeader, BorderLayout.CENTER);
+
+        // Main White Reading Sheet
+        RoundedPanel sheetCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
+        sheetCard.setLayout(new BorderLayout(0, 14));
+        sheetCard.setBorder(new EmptyBorder(22, 28, 20, 28));
+
+        // Title Header with Gold Vertical Accent Bar
+        JPanel titleRow = new JPanel(new BorderLayout(14, 0));
+        titleRow.setOpaque(false);
+
+        JPanel goldBar = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(SOLAR_GOLD);
+                g2.fillRoundRect(0, 2, 5, getHeight() - 4, 5, 5);
+                g2.dispose();
+            }
+        };
+        goldBar.setOpaque(false);
+        goldBar.setPreferredSize(new Dimension(6, 36));
+
+        JLabel fullTitle = new JLabel("<html><div style='width:760px;'>" + escapeHtml(item.getTitle()) + "</div></html>");
+        fullTitle.setFont(new Font("SansSerif", Font.BOLD, 23));
+        fullTitle.setForeground(NAVY_BOTTOM);
+
+        titleRow.add(goldBar, BorderLayout.WEST);
+        titleRow.add(fullTitle, BorderLayout.CENTER);
+
+        // Scrollable Centered Image (True Aspect Ratio) + Enlarged Body Text
+        ScrollablePanel bodyContainer = new ScrollablePanel();
+        bodyContainer.setLayout(new BoxLayout(bodyContainer, BoxLayout.Y_AXIS));
+        bodyContainer.setBackground(Color.WHITE);
+
+        BufferedImage fullImg = decodeContentImage(item.getImagePath());
+        if (fullImg != null) {
+            RoundedImagePreview largePreview = new RoundedImagePreview(800, 440);
+            largePreview.setImage(fullImg);
+            largePreview.setAlignmentX(Component.CENTER_ALIGNMENT);
+            bodyContainer.add(largePreview);
+        }
+
+        JEditorPane fullReadingPane = new JEditorPane("text/html", "");
+        fullReadingPane.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
+        fullReadingPane.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        fullReadingPane.setForeground(TEXT_MAIN);
+        fullReadingPane.setEditable(false);
+        fullReadingPane.setOpaque(true);
+        fullReadingPane.setBackground(Color.WHITE);
+        fullReadingPane.setAlignmentX(Component.CENTER_ALIGNMENT);
+        fullReadingPane.setText(formatBodyAsHtml(item.getBody()));
+
+        bodyContainer.add(fullReadingPane);
+
+        JScrollPane scrollPane = new JScrollPane(bodyContainer);
+        scrollPane.setBorder(null);
+        scrollPane.setBackground(Color.WHITE);
+        scrollPane.getViewport().setBackground(Color.WHITE);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(18);
+        scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+
+        // Bottom Close Button Bar
+        JPanel footerBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
+        footerBar.setOpaque(false);
+
+        PillButton closeBtn = new PillButton("✕   Close Reader", NAVY_TOP, NAVY_BOTTOM, Color.WHITE);
+        closeBtn.setFont(new Font("SansSerif", Font.BOLD, 13));
+        closeBtn.setBorder(new EmptyBorder(10, 22, 10, 22));
+        closeBtn.addActionListener(e -> readerDialog.dispose());
+        footerBar.add(closeBtn);
+
+        sheetCard.add(titleRow, BorderLayout.NORTH);
+        sheetCard.add(scrollPane, BorderLayout.CENTER);
+        sheetCard.add(footerBar, BorderLayout.SOUTH);
+
+        outerShell.add(topBanner, BorderLayout.NORTH);
+        outerShell.add(sheetCard, BorderLayout.CENTER);
+        readerDialog.add(outerShell, BorderLayout.CENTER);
+
+        SwingUtilities.invokeLater(() -> scrollPane.getVerticalScrollBar().setValue(0));
+        readerDialog.setVisible(true);
+    }
+
     // =========================================================================
     // 4. INTERACTIVE GAMIFIED QUIZ (Modern Card UI + Timer + Streak + 50/50)
     // =========================================================================
@@ -1065,7 +1209,6 @@ public class SinagApp extends JFrame {
         page.setOpaque(false);
         page.setBorder(new EmptyBorder(14, 26, 12, 26));
 
-        // 1. TOP QUIZ BANNER + FLOATING WHITE CONTROL PILL BAR
         JPanel topStack = new JPanel(new BorderLayout(0, 8));
         topStack.setOpaque(false);
 
@@ -1130,12 +1273,10 @@ public class SinagApp extends JFrame {
         topStack.add(banner, BorderLayout.NORTH);
         topStack.add(controlBar, BorderLayout.SOUTH);
 
-        // 2. MAIN WHITE QUIZ STAGE CARD
         RoundedPanel quizCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
         quizCard.setLayout(new BorderLayout(0, 10));
         quizCard.setBorder(new EmptyBorder(14, 22, 16, 22));
 
-        // Progress Bar + Timer Pill Row
         JPanel progressHeader = new JPanel(new BorderLayout(0, 6));
         progressHeader.setOpaque(false);
 
@@ -1171,7 +1312,6 @@ public class SinagApp extends JFrame {
         progressHeader.add(statusRow, BorderLayout.NORTH);
         progressHeader.add(progressBar, BorderLayout.SOUTH);
 
-        // Inner Rounded Question Box (Illustration on Left + Question & Pill Choices on Right)
         RoundedPanel questionStage = new RoundedPanel(18, new Color(249, 252, 255), new Color(222, 232, 244));
         questionStage.setLayout(new BorderLayout(20, 0));
         questionStage.setBorder(new EmptyBorder(14, 20, 14, 20));
@@ -1183,7 +1323,6 @@ public class SinagApp extends JFrame {
         JPanel qaRightColumn = new JPanel(new BorderLayout(0, 10));
         qaRightColumn.setOpaque(false);
 
-        // Question Header with circular "?" / "Q" badge
         JPanel qTitleRow = new JPanel(new BorderLayout(12, 0));
         qTitleRow.setOpaque(false);
 
@@ -1217,7 +1356,6 @@ public class SinagApp extends JFrame {
         qTitleRow.add(qBadgeWrap, BorderLayout.WEST);
         qTitleRow.add(questionArea, BorderLayout.CENTER);
 
-        // 4 Pill-Styled Option Cards with generous vertical breathing room
         JPanel choicesPanel = new JPanel(new GridLayout(4, 1, 0, 8));
         choicesPanel.setOpaque(false);
         ButtonGroup choiceGroup = new ButtonGroup();
@@ -1258,7 +1396,6 @@ public class SinagApp extends JFrame {
         questionStage.add(earthGraphic, BorderLayout.WEST);
         questionStage.add(qaRightColumn, BorderLayout.CENTER);
 
-        // Full-Width Navy Pill Action Button
         PillButton submitOrNextBtn = new PillButton("✓   Lock In Answer", NAVY_TOP, NAVY_BOTTOM, Color.WHITE);
         submitOrNextBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
         submitOrNextBtn.setBorder(new EmptyBorder(10, 24, 10, 24));
@@ -1268,14 +1405,12 @@ public class SinagApp extends JFrame {
         quizCard.add(questionStage, BorderLayout.CENTER);
         quizCard.add(submitOrNextBtn, BorderLayout.SOUTH);
 
-        // 3. BOTTOM MOTTO FOOTER BAR
         JPanel footerBar = createWaveMottoFooter();
 
         page.add(topStack, BorderLayout.NORTH);
         page.add(quizCard, BorderLayout.CENTER);
         page.add(footerBar, BorderLayout.SOUTH);
 
-        // --- QUIZ EVALUATION & TIMER LOGIC ---
         Runnable evaluateAnswer = () -> {
             if (hasAnswered || quizQuestions.isEmpty()) return;
             if (questionTimer != null) questionTimer.stop();
@@ -1481,15 +1616,12 @@ public class SinagApp extends JFrame {
         page.setOpaque(false);
         page.setBorder(new EmptyBorder(18, 26, 14, 26));
 
-        // 1. TOP ABOUT HERO BANNER WITH CIRCULAR SINAG EMBLEM
         AboutHeroBanner aboutBanner = new AboutHeroBanner();
 
-        // 2. MAIN WHITE CARD: OBJECTIVES, CAPABILITY PILLS & DISCLAIMER
         RoundedPanel mainCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
         mainCard.setLayout(new BorderLayout(0, 14));
         mainCard.setBorder(new EmptyBorder(18, 24, 18, 24));
 
-        // Header Row: Navy Pill ("★ System Objectives & Scope") + Gold Horizontal Rule
         JPanel objHeaderRow = new JPanel(new BorderLayout(14, 0));
         objHeaderRow.setOpaque(false);
 
@@ -1522,7 +1654,6 @@ public class SinagApp extends JFrame {
         objHeaderRow.add(objPill, BorderLayout.WEST);
         objHeaderRow.add(goldRuleLine, BorderLayout.CENTER);
 
-        // Intro Statement + Core Capabilities Stack
         JPanel bodyStack = new JPanel();
         bodyStack.setOpaque(false);
         bodyStack.setLayout(new BoxLayout(bodyStack, BoxLayout.Y_AXIS));
@@ -1544,7 +1675,6 @@ public class SinagApp extends JFrame {
         bodyStack.add(capHeading);
         bodyStack.add(Box.createVerticalStrut(10));
 
-        // 4 Pill Capability Rows matching screenshot
         bodyStack.add(createCapabilityPill(
             new Color(14, 96, 196), "📖",
             "Educational Content Library:",
@@ -1572,7 +1702,6 @@ public class SinagApp extends JFrame {
             "Secure portal for updating educational materials, images, and quiz questions."
         ));
 
-        // Golden Disclaimer Callout Box
         RoundedPanel disclaimerBox = new RoundedPanel(16, new Color(254, 245, 212), new Color(245, 196, 78));
         disclaimerBox.setLayout(new BorderLayout(14, 0));
         disclaimerBox.setBorder(new EmptyBorder(12, 18, 12, 18));
@@ -1597,7 +1726,6 @@ public class SinagApp extends JFrame {
         mainCard.add(topSection, BorderLayout.CENTER);
         mainCard.add(disclaimerBox, BorderLayout.SOUTH);
 
-        // 3. BOTTOM MOTTO FOOTER BAR
         JPanel footerBar = createWaveMottoFooter();
 
         page.add(aboutBanner, BorderLayout.NORTH);
@@ -1651,7 +1779,6 @@ public class SinagApp extends JFrame {
                 g2.setPaint(new GradientPaint(0, 0, new Color(218, 236, 255), w, 0, new Color(164, 208, 250)));
                 g2.fillRoundRect(0, 0, w - 1, h - 1, 18, 18);
 
-                // Subtle bottom wave curve
                 g2.setColor(new Color(28, 118, 210, 38));
                 Path2D wave = new Path2D.Double();
                 wave.moveTo(0, h * 0.65);
@@ -1885,9 +2012,14 @@ public class SinagApp extends JFrame {
                 try {
                     BufferedImage original = ImageIO.read(sourceFile);
                     if (original != null) {
-                        Image scaled = original.getScaledInstance(480, 230, Image.SCALE_SMOOTH);
-                        BufferedImage resized = new BufferedImage(480, 230, BufferedImage.TYPE_INT_RGB);
+                        int maxW = 960;
+                        int newW = Math.min(original.getWidth(), maxW);
+                        int newH = (int) Math.round(newW * ((double) original.getHeight() / original.getWidth()));
+
+                        Image scaled = original.getScaledInstance(newW, newH, Image.SCALE_SMOOTH);
+                        BufferedImage resized = new BufferedImage(newW, newH, BufferedImage.TYPE_INT_RGB);
                         Graphics2D g2 = resized.createGraphics();
+                        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
                         g2.drawImage(scaled, 0, 0, null);
                         g2.dispose();
 
@@ -2342,7 +2474,6 @@ public class SinagApp extends JFrame {
             setLayout(new BorderLayout(24, 0));
             setBorder(new EmptyBorder(16, 28, 16, 28));
 
-            // Left Circular SINAG Emblem Badge
             JLabel emblem = new JLabel("", SwingConstants.CENTER) {
                 @Override
                 protected void paintComponent(Graphics g) {
@@ -2375,7 +2506,6 @@ public class SinagApp extends JFrame {
             };
             emblem.setPreferredSize(new Dimension(106, 106));
 
-            // Center Title + Italic Subtitle + "Be Ready. Stay Safe." Pill Tag
             JPanel centerCol = new JPanel();
             centerCol.setOpaque(false);
             centerCol.setLayout(new BoxLayout(centerCol, BoxLayout.Y_AXIS));
@@ -2439,7 +2569,6 @@ public class SinagApp extends JFrame {
             g2.setPaint(new GradientPaint(0, 0, new Color(242, 248, 255), w, 0, new Color(186, 220, 252)));
             g2.fillRoundRect(0, 0, w - 1, h - 1, 22, 22);
 
-            // Subtle climate & community silhouette watermarks on right
             g2.setColor(new Color(110, 166, 224, 65));
             g2.fillOval(w - 230, 22, 68, 68);
             g2.setColor(new Color(224, 240, 255));
@@ -2470,12 +2599,15 @@ public class SinagApp extends JFrame {
         QuizOptionCard(char letter) {
             setOpaque(false);
             setLayout(new BorderLayout(12, 0));
-            setBorder(new EmptyBorder(7, 14, 7, 14));
+            setBorder(new EmptyBorder(4, 14, 4, 14));
+            setPreferredSize(new Dimension(0, 42));
+            setMinimumSize(new Dimension(0, 38));
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
             radio = new JRadioButton();
             radio.setOpaque(false);
             radio.setFocusPainted(false);
+            radio.setMargin(new Insets(0, 0, 0, 0));
 
             letterBadge = new JLabel(String.valueOf(letter), SwingConstants.CENTER) {
                 @Override
@@ -2496,13 +2628,21 @@ public class SinagApp extends JFrame {
                 }
             };
             letterBadge.setPreferredSize(new Dimension(26, 26));
+            letterBadge.setMinimumSize(new Dimension(26, 26));
             letterBadge.setFont(new Font("SansSerif", Font.BOLD, 12));
             letterBadge.setForeground(NAVY_TOP);
 
-            JPanel leftCluster = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+            JPanel leftCluster = new JPanel(new GridBagLayout());
             leftCluster.setOpaque(false);
-            leftCluster.add(radio);
-            leftCluster.add(letterBadge);
+            GridBagConstraints gbc = new GridBagConstraints();
+            gbc.gridy = 0;
+            gbc.anchor = GridBagConstraints.CENTER;
+            gbc.insets = new Insets(0, 0, 0, 10);
+            leftCluster.add(radio, gbc);
+
+            gbc.gridx = 1;
+            gbc.insets = new Insets(0, 0, 0, 0);
+            leftCluster.add(letterBadge, gbc);
 
             optionText = new JLabel("");
             optionText.setFont(new Font("SansSerif", Font.BOLD, 13));
@@ -2621,15 +2761,12 @@ public class SinagApp extends JFrame {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
 
-            // Soft sky halo
             g2.setColor(new Color(214, 238, 255));
             g2.fillOval(12, 14, 118, 118);
 
-            // Earth globe
             g2.setPaint(new GradientPaint(18, 20, new Color(56, 152, 236), 118, 120, new Color(18, 92, 178)));
             g2.fillOval(18, 20, 104, 104);
 
-            // Green continents
             g2.setColor(new Color(74, 184, 96));
             g2.fillOval(34, 34, 34, 28);
             g2.fillOval(42, 66, 38, 36);
@@ -2639,7 +2776,6 @@ public class SinagApp extends JFrame {
             g2.setStroke(new BasicStroke(1.8f));
             g2.drawOval(18, 20, 104, 104);
 
-            // Large Water Droplet on bottom-right
             Path2D drop = new Path2D.Double();
             double dx = 114, dy = 52;
             drop.moveTo(dx, dy);
@@ -2652,7 +2788,6 @@ public class SinagApp extends JFrame {
             g2.setColor(NAVY_TOP);
             g2.draw(drop);
 
-            // Leaf inside droplet
             g2.setColor(new Color(46, 168, 82));
             g2.fillOval(104, 94, 20, 26);
             g2.setColor(new Color(22, 101, 52));
@@ -2787,44 +2922,85 @@ public class SinagApp extends JFrame {
 
     private static class RoundedImagePreview extends JPanel {
         private BufferedImage image;
+        private final int maxDisplayWidth;
+        private final int maxDisplayHeight;
 
         RoundedImagePreview() {
+            this(620, 280);
+        }
+
+        RoundedImagePreview(int maxDisplayWidth, int maxDisplayHeight) {
+            this.maxDisplayWidth = maxDisplayWidth;
+            this.maxDisplayHeight = maxDisplayHeight;
             setOpaque(false);
             setBorder(new EmptyBorder(4, 0, 14, 0));
         }
 
         public void setImage(BufferedImage img) {
             this.image = img;
-            if (img != null) {
-                setPreferredSize(new Dimension(540, 225));
-                setMaximumSize(new Dimension(680, 235));
-            } else {
-                setPreferredSize(new Dimension(0, 0));
-                setMaximumSize(new Dimension(0, 0));
+            revalidate();
+            repaint();
+        }
+
+        private Dimension computeDrawSize(int containerWidth) {
+            if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) {
+                return new Dimension(0, 0);
             }
+            int limitW = containerWidth > 0 ? Math.min(containerWidth, maxDisplayWidth) : maxDisplayWidth;
+            double aspect = (double) image.getHeight() / image.getWidth();
+
+            int drawW = Math.min(image.getWidth(), limitW);
+            int drawH = (int) Math.round(drawW * aspect);
+
+            if (drawH > maxDisplayHeight) {
+                drawH = maxDisplayHeight;
+                drawW = (int) Math.round(drawH / aspect);
+            }
+            return new Dimension(drawW, drawH);
+        }
+
+        @Override
+        public Dimension getPreferredSize() {
+            if (image == null) return new Dimension(0, 0);
+            int parentW = getParent() != null && getParent().getWidth() > 0 ? getParent().getWidth() : maxDisplayWidth;
+            Dimension d = computeDrawSize(parentW);
+            return new Dimension(parentW, d.height + 16);
+        }
+
+        @Override
+        public Dimension getMaximumSize() {
+            if (image == null) return new Dimension(0, 0);
+            Dimension pref = getPreferredSize();
+            return new Dimension(Integer.MAX_VALUE, pref.height);
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            if (image == null) return;
+            if (image == null || image.getWidth() <= 0 || image.getHeight() <= 0) return;
+
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 
-            int w = Math.min(getWidth(), 640);
-            int h = getHeight() - 14;
-            if (w <= 0 || h <= 0) {
+            Dimension d = computeDrawSize(getWidth());
+            if (d.width <= 0 || d.height <= 0) {
                 g2.dispose();
                 return;
             }
 
-            Shape clip = new RoundRectangle2D.Double(0, 2, w, h, 20, 20);
+            // Center horizontally inside the panel
+            int drawX = Math.max(0, (getWidth() - d.width) / 2);
+            int drawY = 2;
+
+            Shape clip = new RoundRectangle2D.Double(drawX, drawY, d.width, d.height, 18, 18);
             g2.setClip(clip);
-            g2.drawImage(image, 0, 2, w, h, this);
+            g2.drawImage(image, drawX, drawY, d.width, d.height, this);
             g2.setClip(null);
+
             g2.setColor(BORDER_LIGHT);
-            g2.drawRoundRect(0, 2, w - 1, h - 1, 20, 20);
+            g2.drawRoundRect(drawX, drawY, d.width - 1, d.height - 1, 18, 18);
             g2.dispose();
         }
     }
