@@ -135,7 +135,6 @@ During El Niño, information about drought, heat, water shortage, and safety mea
 
 ## 🚧 Known Limitations
 
-- The system will not independently generate live weather forecasts or government warnings unless an official data integration is separately implemented.
 - Advisory accuracy and timeliness will depend on information entered and verified by authorized administrators.
 - The application will not replace official announcements, weather bulletins, emergency services, or guidance from government agencies and local authorities.
 - The quiz is for educational purposes only and will not certify a user's emergency-response capability.
@@ -148,7 +147,6 @@ During El Niño, information about drought, heat, water shortage, and safety mea
 - Live data from PAGASA or other official sources
 - Push or SMS notifications for critical advisories
 - Multiplayer quiz and leaderboard
-- Database storage (MySQL or SQLite)
 
 ---
 
