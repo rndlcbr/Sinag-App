@@ -26,7 +26,6 @@ import java.util.List;
 
 /**
  * Modern, interactive Swing UI for SINAG: El Niño Awareness and Preparedness System.
- * Styled with deep navy sidebar, hero banner, gradient dashboard cards, and unified content reader.
  */
 public class SinagApp extends JFrame {
 
@@ -34,6 +33,8 @@ public class SinagApp extends JFrame {
     private static final Color NAVY_TOP      = new Color(8, 43, 82);
     private static final Color NAVY_BOTTOM   = new Color(4, 24, 52);
     private static final Color TEAL_PRIMARY  = new Color(13, 148, 136);
+    private static final Color GREEN_ACTION  = new Color(22, 138, 68);
+    private static final Color GREEN_HOVER   = new Color(16, 112, 54);
     private static final Color SOLAR_GOLD    = new Color(247, 194, 50);
     private static final Color SOLAR_GOLD_DK = new Color(224, 162, 22);
     private static final Color BG_CANVAS     = new Color(241, 246, 252);
@@ -266,7 +267,7 @@ public class SinagApp extends JFrame {
             {"⚠", "Advisories", "Advisory"},
             {"?", "FAQs", "FAQ"},
             {"☰", "Preparedness Guide", "Guide"},
-            {"★", "Preparedness Quiz", "Quiz"},
+            {"🎮", "Preparedness Quiz", "Quiz"},
             {"ⓘ", "About SINAG", "About"}
         };
 
@@ -759,10 +760,8 @@ public class SinagApp extends JFrame {
         page.setOpaque(false);
         page.setBorder(new EmptyBorder(18, 26, 18, 26));
 
-        // 1. TOP GRADIENT HEADER BANNER CARD
-        ContentPageBanner banner = new ContentPageBanner(headerSymbol, pageTitle, pageSubtitle);
+        ContentPageBanner banner = new ContentPageBanner(headerSymbol, pageTitle, pageSubtitle, false);
 
-        // 2. PILL SEARCH & FILTER TOOLBAR
         JPanel toolbar = new JPanel(new BorderLayout(12, 0));
         toolbar.setOpaque(false);
 
@@ -843,11 +842,9 @@ public class SinagApp extends JFrame {
         topStack.add(banner, BorderLayout.NORTH);
         topStack.add(toolbar, BorderLayout.SOUTH);
 
-        // 3. LEFT MASTER LIST CARD + RIGHT READER CARD
         JPanel splitContainer = new JPanel(new BorderLayout(16, 0));
         splitContainer.setOpaque(false);
 
-        // Left Card ("Categories / Records")
         RoundedPanel leftCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
         leftCard.setPreferredSize(new Dimension(285, 0));
         leftCard.setLayout(new BorderLayout(0, 8));
@@ -877,7 +874,6 @@ public class SinagApp extends JFrame {
         itemList.setOpaque(false);
         itemList.setBackground(Color.WHITE);
 
-        // Custom Rounded Card Cell Renderer matching screenshot
         itemList.setCellRenderer((list, value, index, isSelected, cellHasFocus) ->
             new ContentListItemCard(value, index + 1, isSelected)
         );
@@ -889,7 +885,6 @@ public class SinagApp extends JFrame {
         leftScroll.getVerticalScrollBar().setUnitIncrement(14);
         leftScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
-        // Scenic mini-illustration footer at bottom of left card
         JPanel leftFooterArt = new CommunityIllustrationFooter();
         leftFooterArt.setPreferredSize(new Dimension(0, 92));
 
@@ -897,12 +892,10 @@ public class SinagApp extends JFrame {
         leftCard.add(leftScroll, BorderLayout.CENTER);
         leftCard.add(leftFooterArt, BorderLayout.SOUTH);
 
-        // Right Detail Reader Card
         RoundedPanel readerCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
         readerCard.setLayout(new BorderLayout(0, 12));
         readerCard.setBorder(new EmptyBorder(20, 24, 18, 24));
 
-        // Reader Header with vertical gold bar + title + metadata icons
         JPanel readerTopHeader = new JPanel(new BorderLayout(12, 0));
         readerTopHeader.setOpaque(false);
 
@@ -938,7 +931,6 @@ public class SinagApp extends JFrame {
         readerTopHeader.add(goldVertBar, BorderLayout.WEST);
         readerTopHeader.add(titleMetaStack, BorderLayout.CENTER);
 
-        // Scrollable Body Area with Rounded Image Preview + Formatted HTML Text
         ScrollablePanel scrollableContent = new ScrollablePanel();
         scrollableContent.setLayout(new BoxLayout(scrollableContent, BoxLayout.Y_AXIS));
         scrollableContent.setBackground(Color.WHITE);
@@ -967,7 +959,6 @@ public class SinagApp extends JFrame {
         contentScroll.getVerticalScrollBar().setUnitIncrement(16);
         contentScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
-        // Bottom-Right Pill Badge / Scroll-to-Top Action matching "Read Full Article →"
         JPanel readerFooter = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         readerFooter.setOpaque(false);
 
@@ -1065,74 +1056,155 @@ public class SinagApp extends JFrame {
     }
 
     // =========================================================================
-    // 4. INTERACTIVE GAMIFIED QUIZ (Timer + Streak + 50/50 Lifeline + Rank)
+    // 4. INTERACTIVE GAMIFIED QUIZ (Modern Card UI + Timer + Streak + 50/50)
     // =========================================================================
 
     private void showQuiz() {
         setActiveNav("Quiz");
-        JPanel page = createPageContainer("Preparedness Quiz Challenge", "Beat the 20-second clock, build an answer streak, and test your El Niño readiness.");
-        JPanel wrapper = new JPanel(new BorderLayout(12, 14));
-        wrapper.setOpaque(false);
+        JPanel page = new JPanel(new BorderLayout(0, 10));
+        page.setOpaque(false);
+        page.setBorder(new EmptyBorder(14, 26, 12, 26));
 
-        RoundedPanel topControls = new RoundedPanel(14, Color.WHITE, BORDER_LIGHT);
-        topControls.setLayout(new BorderLayout(10, 0));
-        topControls.setBorder(new EmptyBorder(8, 14, 8, 14));
+        // 1. TOP QUIZ BANNER + FLOATING WHITE CONTROL PILL BAR
+        JPanel topStack = new JPanel(new BorderLayout(0, 8));
+        topStack.setOpaque(false);
 
-        JPanel leftControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        ContentPageBanner banner = new ContentPageBanner(
+            "🎮",
+            "Preparedness Quiz Challenge",
+            "Beat the 20-second clock, build an answer streak, and test your El Niño readiness.",
+            true
+        );
+
+        RoundedPanel controlBar = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
+        controlBar.setLayout(new BorderLayout(12, 0));
+        controlBar.setBorder(new EmptyBorder(6, 16, 6, 16));
+
+        JPanel leftControls = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         leftControls.setOpaque(false);
+
+        JLabel topicLbl = new JLabel("🎯  Topic:");
+        topicLbl.setFont(new Font("SansSerif", Font.BOLD, 13));
+        topicLbl.setForeground(NAVY_BOTTOM);
+
+        RoundedPanel comboWrap = new RoundedPanel(18, new Color(248, 251, 255), BORDER_LIGHT);
+        comboWrap.setLayout(new BorderLayout());
+        comboWrap.setBorder(new EmptyBorder(2, 12, 2, 8));
 
         JComboBox<String> categoryBox = new JComboBox<>(new String[]{
             "All", "Basics", "Effects", "Water Conservation", "Heat Safety", "Preparedness"
         });
         categoryBox.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        categoryBox.setBackground(Color.WHITE);
+        categoryBox.setBackground(new Color(248, 251, 255));
+        categoryBox.setForeground(TEXT_MAIN);
+        categoryBox.setBorder(null);
+        categoryBox.setPreferredSize(new Dimension(145, 24));
+        comboWrap.add(categoryBox, BorderLayout.CENTER);
 
-        JButton startBtn = createStyledButton("▶  Start Challenge", TEAL_PRIMARY);
-        JButton lifelineBtn = createStyledButton("⚡ 50/50 Lifeline (1)", SOLAR_GOLD_DK);
+        PillButton startBtn = new PillButton("▶  Start Challenge", GREEN_ACTION, GREEN_HOVER, Color.WHITE);
+        startBtn.setFont(new Font("SansSerif", Font.BOLD, 12));
+        startBtn.setBorder(new EmptyBorder(8, 18, 8, 18));
+
+        PillButton lifelineBtn = new PillButton("⚡  50/50 Lifeline (1)", SOLAR_GOLD, SOLAR_GOLD_DK, NAVY_BOTTOM);
+        lifelineBtn.setFont(new Font("SansSerif", Font.BOLD, 12));
+        lifelineBtn.setBorder(new EmptyBorder(8, 18, 8, 18));
         lifelineBtn.setEnabled(false);
 
-        leftControls.add(createFieldLabel("Topic"));
-        leftControls.add(categoryBox);
+        leftControls.add(topicLbl);
+        leftControls.add(comboWrap);
         leftControls.add(startBtn);
         leftControls.add(lifelineBtn);
 
-        JLabel streakLabel = new JLabel("🔥 STREAK: 0x   |   SCORE: 0");
+        RoundedPanel statsPill = new RoundedPanel(18, new Color(255, 248, 232), new Color(252, 211, 77));
+        statsPill.setLayout(new FlowLayout(FlowLayout.CENTER, 12, 5));
+        statsPill.setBorder(new EmptyBorder(1, 8, 1, 8));
+
+        JLabel streakLabel = new JLabel("🔥 STREAK: 0x   |   ★ SCORE: 0");
         streakLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
         streakLabel.setForeground(new Color(146, 64, 14));
+        statsPill.add(streakLabel);
 
-        topControls.add(leftControls, BorderLayout.WEST);
-        topControls.add(streakLabel, BorderLayout.EAST);
+        controlBar.add(leftControls, BorderLayout.WEST);
+        controlBar.add(statsPill, BorderLayout.EAST);
 
-        RoundedPanel quizCard = new RoundedPanel(18, Color.WHITE, BORDER_LIGHT);
-        quizCard.setLayout(new BorderLayout(12, 16));
-        quizCard.setBorder(new EmptyBorder(24, 28, 24, 28));
+        topStack.add(banner, BorderLayout.NORTH);
+        topStack.add(controlBar, BorderLayout.SOUTH);
 
-        JPanel progressHeader = new JPanel(new BorderLayout(0, 8));
+        // 2. MAIN WHITE QUIZ STAGE CARD
+        RoundedPanel quizCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
+        quizCard.setLayout(new BorderLayout(0, 10));
+        quizCard.setBorder(new EmptyBorder(14, 22, 16, 22));
+
+        // Progress Bar + Timer Pill Row
+        JPanel progressHeader = new JPanel(new BorderLayout(0, 6));
         progressHeader.setOpaque(false);
 
-        JPanel statusRow = new JPanel(new BorderLayout());
+        JPanel statusRow = new JPanel(new BorderLayout(12, 0));
         statusRow.setOpaque(false);
 
-        JLabel progressLabel = new JLabel("SELECT A TOPIC & PRESS START CHALLENGE");
+        RoundedPanel statusBanner = new RoundedPanel(16, new Color(235, 244, 255), new Color(214, 230, 248));
+        statusBanner.setLayout(new FlowLayout(FlowLayout.LEFT, 12, 5));
+
+        JLabel progressLabel = new JLabel("☰  SELECT A TOPIC & PRESS START CHALLENGE");
         progressLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
-        progressLabel.setForeground(TEAL_PRIMARY);
+        progressLabel.setForeground(new Color(14, 92, 182));
+        statusBanner.add(progressLabel);
+
+        RoundedPanel timerPill = new RoundedPanel(16, new Color(226, 240, 255), new Color(196, 222, 248));
+        timerPill.setLayout(new FlowLayout(FlowLayout.CENTER, 12, 5));
 
         JLabel timerLabel = new JLabel("⏱ 20s");
         timerLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
-        timerLabel.setForeground(TEAL_PRIMARY);
+        timerLabel.setForeground(NAVY_TOP);
+        timerPill.add(timerLabel);
 
-        statusRow.add(progressLabel, BorderLayout.WEST);
-        statusRow.add(timerLabel, BorderLayout.EAST);
+        statusRow.add(statusBanner, BorderLayout.CENTER);
+        statusRow.add(timerPill, BorderLayout.EAST);
 
         JProgressBar progressBar = new JProgressBar(0, 100);
         progressBar.setValue(0);
-        progressBar.setForeground(SOLAR_GOLD);
-        progressBar.setBackground(new Color(226, 232, 240));
+        progressBar.setForeground(new Color(14, 102, 204));
+        progressBar.setBackground(new Color(228, 236, 246));
         progressBar.setBorderPainted(false);
-        progressBar.setPreferredSize(new Dimension(0, 8));
+        progressBar.setPreferredSize(new Dimension(0, 6));
 
         progressHeader.add(statusRow, BorderLayout.NORTH);
         progressHeader.add(progressBar, BorderLayout.SOUTH);
+
+        // Inner Rounded Question Box (Illustration on Left + Question & Pill Choices on Right)
+        RoundedPanel questionStage = new RoundedPanel(18, new Color(249, 252, 255), new Color(222, 232, 244));
+        questionStage.setLayout(new BorderLayout(20, 0));
+        questionStage.setBorder(new EmptyBorder(14, 20, 14, 20));
+
+        EarthWaterIllustration earthGraphic = new EarthWaterIllustration();
+        earthGraphic.setPreferredSize(new Dimension(155, 155));
+        earthGraphic.setVisible(false);
+
+        JPanel qaRightColumn = new JPanel(new BorderLayout(0, 10));
+        qaRightColumn.setOpaque(false);
+
+        // Question Header with circular "?" / "Q" badge
+        JPanel qTitleRow = new JPanel(new BorderLayout(12, 0));
+        qTitleRow.setOpaque(false);
+
+        JLabel qBadge = new JLabel("?", SwingConstants.CENTER) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, new Color(18, 114, 212), getWidth(), getHeight(), NAVY_TOP));
+                g2.fillOval(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        qBadge.setPreferredSize(new Dimension(32, 32));
+        qBadge.setFont(new Font("SansSerif", Font.BOLD, 15));
+        qBadge.setForeground(Color.WHITE);
+
+        JPanel qBadgeWrap = new JPanel(new GridBagLayout());
+        qBadgeWrap.setOpaque(false);
+        qBadgeWrap.add(qBadge);
 
         JTextArea questionArea = new JTextArea("Ready to test your El Niño preparedness? Choose a topic above and click Start Challenge!");
         questionArea.setLineWrap(true);
@@ -1140,65 +1212,33 @@ public class SinagApp extends JFrame {
         questionArea.setEditable(false);
         questionArea.setOpaque(false);
         questionArea.setForeground(NAVY_BOTTOM);
-        questionArea.setFont(new Font("SansSerif", Font.BOLD, 18));
+        questionArea.setFont(new Font("SansSerif", Font.BOLD, 17));
 
-        JPanel choicesPanel = new JPanel(new GridLayout(4, 1, 10, 10));
+        qTitleRow.add(qBadgeWrap, BorderLayout.WEST);
+        qTitleRow.add(questionArea, BorderLayout.CENTER);
+
+        // 4 Pill-Styled Option Cards with generous vertical breathing room
+        JPanel choicesPanel = new JPanel(new GridLayout(4, 1, 0, 8));
         choicesPanel.setOpaque(false);
         ButtonGroup choiceGroup = new ButtonGroup();
-        JRadioButton[] optionButtons = new JRadioButton[4];
+        QuizOptionCard[] optionCards = new QuizOptionCard[4];
 
         for (int i = 0; i < 4; i++) {
-            JRadioButton radio = new JRadioButton();
-            radio.setFont(new Font("SansSerif", Font.PLAIN, 13));
-            radio.setForeground(TEXT_MAIN);
-            radio.setBackground(new Color(248, 250, 252));
-            radio.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER_LIGHT),
-                new EmptyBorder(10, 14, 10, 14)
-            ));
-            radio.setOpaque(true);
-            radio.setFocusPainted(false);
-            radio.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            radio.setVisible(false);
+            char letter = (char) ('A' + i);
+            QuizOptionCard card = new QuizOptionCard(letter);
+            card.setVisible(false);
 
-            radio.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseEntered(MouseEvent e) {
-                    if (!hasAnswered && radio.isEnabled() && !radio.isSelected()) {
-                        radio.setBackground(new Color(241, 245, 249));
-                    }
-                }
-                @Override
-                public void mouseExited(MouseEvent e) {
-                    if (!hasAnswered && radio.isEnabled() && !radio.isSelected()) {
-                        radio.setBackground(new Color(248, 250, 252));
-                    }
-                }
-            });
-
-            radio.addActionListener(e -> {
+            card.getRadioButton().addActionListener(e -> {
                 if (hasAnswered) return;
-                for (JRadioButton rb : optionButtons) {
-                    if (!rb.isEnabled()) continue;
-                    if (rb.isSelected()) {
-                        rb.setBackground(new Color(240, 253, 250));
-                        rb.setBorder(BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(TEAL_PRIMARY, 2),
-                            new EmptyBorder(9, 13, 9, 13)
-                        ));
-                    } else {
-                        rb.setBackground(new Color(248, 250, 252));
-                        rb.setBorder(BorderFactory.createCompoundBorder(
-                            BorderFactory.createLineBorder(BORDER_LIGHT),
-                            new EmptyBorder(10, 14, 10, 14)
-                        ));
-                    }
+                for (QuizOptionCard c : optionCards) {
+                    if (!c.isOptionEnabled()) continue;
+                    c.setVisualState(c.isSelected() ? QuizOptionCard.State.SELECTED : QuizOptionCard.State.DEFAULT);
                 }
             });
 
-            optionButtons[i] = radio;
-            choiceGroup.add(radio);
-            choicesPanel.add(radio);
+            optionCards[i] = card;
+            choiceGroup.add(card.getRadioButton());
+            choicesPanel.add(card);
         }
 
         JTextArea feedbackArea = new JTextArea();
@@ -1206,27 +1246,36 @@ public class SinagApp extends JFrame {
         feedbackArea.setWrapStyleWord(true);
         feedbackArea.setEditable(false);
         feedbackArea.setOpaque(true);
-        feedbackArea.setBackground(Color.WHITE);
+        feedbackArea.setBackground(new Color(249, 252, 255));
         feedbackArea.setFont(new Font("SansSerif", Font.BOLD, 12));
-        feedbackArea.setBorder(new EmptyBorder(10, 14, 10, 14));
+        feedbackArea.setBorder(new EmptyBorder(6, 12, 6, 12));
+        feedbackArea.setVisible(false);
 
-        JButton submitOrNextBtn = createStyledButton("Lock In Answer", NAVY_TOP);
+        qaRightColumn.add(qTitleRow, BorderLayout.NORTH);
+        qaRightColumn.add(choicesPanel, BorderLayout.CENTER);
+        qaRightColumn.add(feedbackArea, BorderLayout.SOUTH);
+
+        questionStage.add(earthGraphic, BorderLayout.WEST);
+        questionStage.add(qaRightColumn, BorderLayout.CENTER);
+
+        // Full-Width Navy Pill Action Button
+        PillButton submitOrNextBtn = new PillButton("✓   Lock In Answer", NAVY_TOP, NAVY_BOTTOM, Color.WHITE);
+        submitOrNextBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+        submitOrNextBtn.setBorder(new EmptyBorder(10, 24, 10, 24));
         submitOrNextBtn.setEnabled(false);
 
-        JPanel questionBody = new JPanel(new BorderLayout(10, 14));
-        questionBody.setOpaque(false);
-        questionBody.add(questionArea, BorderLayout.NORTH);
-        questionBody.add(choicesPanel, BorderLayout.CENTER);
-        questionBody.add(feedbackArea, BorderLayout.SOUTH);
-
         quizCard.add(progressHeader, BorderLayout.NORTH);
-        quizCard.add(questionBody, BorderLayout.CENTER);
+        quizCard.add(questionStage, BorderLayout.CENTER);
         quizCard.add(submitOrNextBtn, BorderLayout.SOUTH);
 
-        wrapper.add(topControls, BorderLayout.NORTH);
-        wrapper.add(quizCard, BorderLayout.CENTER);
-        page.add(wrapper, BorderLayout.CENTER);
+        // 3. BOTTOM MOTTO FOOTER BAR
+        JPanel footerBar = createWaveMottoFooter();
 
+        page.add(topStack, BorderLayout.NORTH);
+        page.add(quizCard, BorderLayout.CENTER);
+        page.add(footerBar, BorderLayout.SOUTH);
+
+        // --- QUIZ EVALUATION & TIMER LOGIC ---
         Runnable evaluateAnswer = () -> {
             if (hasAnswered || quizQuestions.isEmpty()) return;
             if (questionTimer != null) questionTimer.stop();
@@ -1234,7 +1283,7 @@ public class SinagApp extends JFrame {
             QuizQuestion currentQ = quizQuestions.get(currentQuestionIndex);
             String userAnswer = null;
             for (int i = 0; i < 4; i++) {
-                if (optionButtons[i].isSelected()) {
+                if (optionCards[i].isSelected()) {
                     userAnswer = String.valueOf((char) ('A' + i));
                 }
             }
@@ -1244,24 +1293,15 @@ public class SinagApp extends JFrame {
 
             int correctIdx = currentQ.getCorrect().charAt(0) - 'A';
             for (int i = 0; i < 4; i++) {
-                optionButtons[i].setEnabled(false);
+                optionCards[i].setOptionEnabled(false);
                 if (i == correctIdx) {
-                    optionButtons[i].setBackground(new Color(220, 252, 231));
-                    optionButtons[i].setForeground(new Color(22, 101, 52));
-                    optionButtons[i].setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(new Color(22, 163, 74), 2),
-                        new EmptyBorder(9, 13, 9, 13)
-                    ));
-                } else if (optionButtons[i].isSelected()) {
-                    optionButtons[i].setBackground(new Color(254, 226, 226));
-                    optionButtons[i].setForeground(new Color(153, 27, 27));
-                    optionButtons[i].setBorder(BorderFactory.createCompoundBorder(
-                        BorderFactory.createLineBorder(new Color(220, 38, 38), 2),
-                        new EmptyBorder(9, 13, 9, 13)
-                    ));
+                    optionCards[i].setVisualState(QuizOptionCard.State.CORRECT);
+                } else if (optionCards[i].isSelected()) {
+                    optionCards[i].setVisualState(QuizOptionCard.State.WRONG);
                 }
             }
 
+            feedbackArea.setVisible(true);
             if (isCorrect) {
                 quizScore++;
                 currentStreak++;
@@ -1278,10 +1318,10 @@ public class SinagApp extends JFrame {
                         + ". " + currentQ.getChoice(currentQ.getCorrect()) + " — " + currentQ.getExplanation());
             }
 
-            streakLabel.setText("🔥 STREAK: " + currentStreak + "x   |   SCORE: " + quizScore);
+            streakLabel.setText("🔥 STREAK: " + currentStreak + "x   |   ★ SCORE: " + quizScore);
             lifelineBtn.setEnabled(false);
             hasAnswered = true;
-            submitOrNextBtn.setBackground(TEAL_PRIMARY);
+            submitOrNextBtn.setColors(GREEN_ACTION, GREEN_HOVER);
             submitOrNextBtn.setText(currentQuestionIndex == quizQuestions.size() - 1 ? "View Final Readiness Rank  ★" : "Next Question  →");
         };
 
@@ -1293,9 +1333,9 @@ public class SinagApp extends JFrame {
             if (secondsLeft <= 5) {
                 timerLabel.setForeground(new Color(220, 38, 38));
             } else if (secondsLeft <= 10) {
-                timerLabel.setForeground(new Color(146, 64, 14));
+                timerLabel.setForeground(new Color(180, 83, 9));
             } else {
-                timerLabel.setForeground(TEAL_PRIMARY);
+                timerLabel.setForeground(NAVY_TOP);
             }
             if (secondsLeft <= 0) {
                 evaluateAnswer.run();
@@ -1315,13 +1355,13 @@ public class SinagApp extends JFrame {
 
             for (int k = 0; k < 2; k++) {
                 int hideIdx = wrongIndices.get(k);
-                optionButtons[hideIdx].setEnabled(false);
-                optionButtons[hideIdx].setText("—  Eliminated by 50/50");
-                optionButtons[hideIdx].setForeground(TEXT_MUTED);
+                optionCards[hideIdx].setOptionEnabled(false);
+                optionCards[hideIdx].setOptionText("Eliminated by 50/50");
+                optionCards[hideIdx].setVisualState(QuizOptionCard.State.ELIMINATED);
             }
             fiftyFiftyUsed = true;
             lifelineBtn.setEnabled(false);
-            lifelineBtn.setText("⚡ 50/50 Used");
+            lifelineBtn.setText("⚡  50/50 Used");
         });
 
         startBtn.addActionListener(e -> {
@@ -1337,11 +1377,13 @@ public class SinagApp extends JFrame {
                     JOptionPane.showMessageDialog(this, "No questions available for this topic.");
                     return;
                 }
-                streakLabel.setText("🔥 STREAK: 0x   |   SCORE: 0");
-                lifelineBtn.setText("⚡ 50/50 Lifeline (1)");
+                streakLabel.setText("🔥 STREAK: 0x   |   ★ SCORE: 0");
+                lifelineBtn.setText("⚡  50/50 Lifeline (1)");
                 lifelineBtn.setEnabled(true);
+                qBadge.setText("Q");
+                earthGraphic.setVisible(true);
                 displayCurrentQuestion(progressLabel, progressBar, timerLabel, questionArea,
-                        optionButtons, choiceGroup, feedbackArea, submitOrNextBtn, lifelineBtn);
+                        optionCards, choiceGroup, feedbackArea, submitOrNextBtn, lifelineBtn);
             } catch (SQLException ex) {
                 showError(ex);
             }
@@ -1352,8 +1394,8 @@ public class SinagApp extends JFrame {
 
             if (!hasAnswered) {
                 boolean anySelected = false;
-                for (JRadioButton rb : optionButtons) {
-                    if (rb.isSelected()) anySelected = true;
+                for (QuizOptionCard c : optionCards) {
+                    if (c.isSelected()) anySelected = true;
                 }
                 if (!anySelected) {
                     JOptionPane.showMessageDialog(this, "Pick an option before locking in your answer!");
@@ -1366,18 +1408,21 @@ public class SinagApp extends JFrame {
                     if (questionTimer != null) questionTimer.stop();
                     progressBar.setValue(100);
                     timerLabel.setText("DONE");
+                    earthGraphic.setVisible(false);
+                    qBadge.setText("★");
 
                     double pct = ((double) quizScore / quizQuestions.size()) * 100.0;
                     String rankTitle = pct >= 80 ? "🏆 RANK: CLIMATE CHAMPION"
                                      : pct >= 50 ? "🛡 RANK: PREPARED CITIZEN"
                                                  : "🌱 RANK: HEAT & WATER TRAINEE";
 
-                    progressLabel.setText("CHALLENGE COMPLETE  •  " + rankTitle);
+                    progressLabel.setText("CHALLENGE COMPLETE   •   " + rankTitle);
                     questionArea.setText("Final Score: " + quizScore + " / " + quizQuestions.size()
                             + " (" + Math.round(pct) + "%)   •   Best Streak: " + bestStreak + "x");
-                    for (JRadioButton btn : optionButtons) {
-                        btn.setVisible(false);
+                    for (QuizOptionCard c : optionCards) {
+                        c.setVisible(false);
                     }
+                    feedbackArea.setVisible(true);
                     feedbackArea.setBackground(new Color(254, 243, 199));
                     feedbackArea.setForeground(new Color(146, 64, 14));
                     feedbackArea.setText("☀ Tip: Review the Educational Articles and Preparedness Guides to boost your rank, then click Start Challenge to play again!");
@@ -1385,7 +1430,7 @@ public class SinagApp extends JFrame {
                     lifelineBtn.setEnabled(false);
                 } else {
                     displayCurrentQuestion(progressLabel, progressBar, timerLabel, questionArea,
-                            optionButtons, choiceGroup, feedbackArea, submitOrNextBtn, lifelineBtn);
+                            optionCards, choiceGroup, feedbackArea, submitOrNextBtn, lifelineBtn);
                 }
             }
         });
@@ -1394,8 +1439,8 @@ public class SinagApp extends JFrame {
     }
 
     private void displayCurrentQuestion(JLabel progressLabel, JProgressBar progressBar, JLabel timerLabel,
-                                        JTextArea questionArea, JRadioButton[] optionButtons, ButtonGroup choiceGroup,
-                                        JTextArea feedbackArea, JButton actionBtn, JButton lifelineBtn) {
+                                        JTextArea questionArea, QuizOptionCard[] optionCards, ButtonGroup choiceGroup,
+                                        JTextArea feedbackArea, PillButton actionBtn, PillButton lifelineBtn) {
         QuizQuestion q = quizQuestions.get(currentQuestionIndex);
         int percent = (int) (((double) currentQuestionIndex / quizQuestions.size()) * 100);
         progressBar.setValue(percent);
@@ -1405,71 +1450,235 @@ public class SinagApp extends JFrame {
 
         String[] choices = q.getChoices();
         for (int i = 0; i < 4; i++) {
-            optionButtons[i].setText((char) ('A' + i) + ".   " + choices[i]);
-            optionButtons[i].setEnabled(true);
-            optionButtons[i].setForeground(TEXT_MAIN);
-            optionButtons[i].setBackground(new Color(248, 250, 252));
-            optionButtons[i].setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER_LIGHT),
-                new EmptyBorder(10, 14, 10, 14)
-            ));
-            optionButtons[i].setVisible(true);
+            optionCards[i].setOptionText(choices[i]);
+            optionCards[i].setOptionEnabled(true);
+            optionCards[i].setVisualState(QuizOptionCard.State.DEFAULT);
+            optionCards[i].setVisible(true);
         }
 
         choiceGroup.clearSelection();
-        feedbackArea.setBackground(Color.WHITE);
+        feedbackArea.setVisible(false);
         feedbackArea.setText("");
         hasAnswered = false;
         lifelineBtn.setEnabled(!fiftyFiftyUsed);
-        actionBtn.setBackground(NAVY_TOP);
-        actionBtn.setText("Lock In Answer");
+        actionBtn.setColors(NAVY_TOP, NAVY_BOTTOM);
+        actionBtn.setText("✓   Lock In Answer");
         actionBtn.setEnabled(true);
 
         secondsLeft = 20;
         timerLabel.setText("⏱ 20s");
-        timerLabel.setForeground(TEAL_PRIMARY);
+        timerLabel.setForeground(NAVY_TOP);
         if (questionTimer != null) questionTimer.restart();
     }
 
     // =========================================================================
-    // 5. ABOUT PAGE & FULL-PAGE ADMIN PORTAL
+    // 5. ABOUT SINAG PAGE (Hero Emblem Banner + Pill Capabilities + Disclaimer)
     // =========================================================================
 
     private void showAbout() {
         setActiveNav("About");
-        JPanel page = createPageContainer("About SINAG", "El Niño Awareness and Preparedness System");
+        JPanel page = new JPanel(new BorderLayout(0, 14));
+        page.setOpaque(false);
+        page.setBorder(new EmptyBorder(18, 26, 14, 26));
 
-        RoundedPanel card = new RoundedPanel(18, Color.WHITE, BORDER_LIGHT);
-        card.setLayout(new BorderLayout(0, 14));
-        card.setBorder(new EmptyBorder(26, 28, 26, 28));
+        // 1. TOP ABOUT HERO BANNER WITH CIRCULAR SINAG EMBLEM
+        AboutHeroBanner aboutBanner = new AboutHeroBanner();
 
-        JLabel missionHeader = new JLabel("☀  System Objectives & Scope");
-        missionHeader.setFont(new Font("SansSerif", Font.BOLD, 17));
-        missionHeader.setForeground(NAVY_BOTTOM);
+        // 2. MAIN WHITE CARD: OBJECTIVES, CAPABILITY PILLS & DISCLAIMER
+        RoundedPanel mainCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
+        mainCard.setLayout(new BorderLayout(0, 14));
+        mainCard.setBorder(new EmptyBorder(18, 24, 18, 24));
 
-        JTextArea aboutText = new JTextArea(
-            "SINAG is an educational desktop system designed to promote climate awareness, water conservation, "
-            + "and household preparedness during El Niño conditions.\n\n"
-            + "Core Capabilities:\n"
-            + "• Educational Content Library: Structured Articles, Public Advisories, FAQs, and Preparedness Guides with cloud image support.\n"
-            + "• Keyword & Topic Search: Instant filtering to locate relevant heat-safety and water-saving guidance.\n"
-            + "• Interactive Single-Player Quiz: Timed readiness challenge with streaks, lifelines, live scoring, and explanations.\n"
-            + "• Administrator Management: Secure portal for updating educational materials, images, and quiz questions.\n\n"
-            + "Disclaimer: Always verify official weather warnings and community announcements with PAGASA and your Local Government Unit (LGU)."
+        // Header Row: Navy Pill ("★ System Objectives & Scope") + Gold Horizontal Rule
+        JPanel objHeaderRow = new JPanel(new BorderLayout(14, 0));
+        objHeaderRow.setOpaque(false);
+
+        JLabel objPill = new JLabel("★   System Objectives & Scope", SwingConstants.CENTER) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, NAVY_TOP, getWidth(), 0, new Color(16, 62, 114)));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), getHeight(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        objPill.setFont(new Font("SansSerif", Font.BOLD, 14));
+        objPill.setForeground(Color.WHITE);
+        objPill.setBorder(new EmptyBorder(8, 18, 8, 20));
+
+        JPanel goldRuleLine = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setPaint(new GradientPaint(0, 0, SOLAR_GOLD, getWidth(), 0, new Color(247, 194, 50, 20)));
+                g2.fillRect(0, getHeight() / 2 - 1, getWidth(), 2);
+                g2.dispose();
+            }
+        };
+        goldRuleLine.setOpaque(false);
+
+        objHeaderRow.add(objPill, BorderLayout.WEST);
+        objHeaderRow.add(goldRuleLine, BorderLayout.CENTER);
+
+        // Intro Statement + Core Capabilities Stack
+        JPanel bodyStack = new JPanel();
+        bodyStack.setOpaque(false);
+        bodyStack.setLayout(new BoxLayout(bodyStack, BoxLayout.Y_AXIS));
+
+        JLabel introText = new JLabel(
+            "<html><span style='color:#041834;'><b>SINAG</b> is an <b>educational</b> desktop system designed to promote climate awareness, "
+            + "water conservation, and household preparedness during <b>El Niño conditions</b>.</span></html>"
         );
-        aboutText.setWrapStyleWord(true);
-        aboutText.setLineWrap(true);
-        aboutText.setEditable(false);
-        aboutText.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        aboutText.setForeground(TEXT_MAIN);
-        aboutText.setBackground(Color.WHITE);
+        introText.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        introText.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        card.add(missionHeader, BorderLayout.NORTH);
-        card.add(new JScrollPane(aboutText), BorderLayout.CENTER);
+        JLabel capHeading = new JLabel("🎯  Core Capabilities:");
+        capHeading.setFont(new Font("SansSerif", Font.BOLD, 16));
+        capHeading.setForeground(NAVY_BOTTOM);
+        capHeading.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        page.add(card, BorderLayout.CENTER);
+        bodyStack.add(introText);
+        bodyStack.add(Box.createVerticalStrut(12));
+        bodyStack.add(capHeading);
+        bodyStack.add(Box.createVerticalStrut(10));
+
+        // 4 Pill Capability Rows matching screenshot
+        bodyStack.add(createCapabilityPill(
+            new Color(14, 96, 196), "📖",
+            "Educational Content Library:",
+            "Structured articles, public advisories, FAQs, and preparedness guides with cloud image support."
+        ));
+        bodyStack.add(Box.createVerticalStrut(8));
+
+        bodyStack.add(createCapabilityPill(
+            new Color(16, 152, 74), "🔍",
+            "Keyword & Topic Search:",
+            "Instant filtering to locate relevant heat-safety and water-saving guidance."
+        ));
+        bodyStack.add(Box.createVerticalStrut(8));
+
+        bodyStack.add(createCapabilityPill(
+            new Color(102, 74, 214), "🎮",
+            "Interactive Single-Player Quiz:",
+            "Timed readiness challenge with streaks, lifelines, live scoring, and explanations."
+        ));
+        bodyStack.add(Box.createVerticalStrut(8));
+
+        bodyStack.add(createCapabilityPill(
+            new Color(234, 122, 18), "⚙",
+            "Administrator Management:",
+            "Secure portal for updating educational materials, images, and quiz questions."
+        ));
+
+        // Golden Disclaimer Callout Box
+        RoundedPanel disclaimerBox = new RoundedPanel(16, new Color(254, 245, 212), new Color(245, 196, 78));
+        disclaimerBox.setLayout(new BorderLayout(14, 0));
+        disclaimerBox.setBorder(new EmptyBorder(12, 18, 12, 18));
+
+        JLabel shieldIcon = new JLabel("🛡", SwingConstants.CENTER);
+        shieldIcon.setFont(new Font("SansSerif", Font.BOLD, 24));
+        shieldIcon.setForeground(NAVY_TOP);
+
+        JLabel disclaimerText = new JLabel(
+            "<html><b style='color:#041834; font-size:12px;'>Disclaimer:</b><br>"
+            + "<span style='color:#334155; font-size:12px;'>Always verify official weather warnings and community announcements with PAGASA and your Local Government Unit (LGU).</span></html>"
+        );
+
+        disclaimerBox.add(shieldIcon, BorderLayout.WEST);
+        disclaimerBox.add(disclaimerText, BorderLayout.CENTER);
+
+        JPanel topSection = new JPanel(new BorderLayout(0, 12));
+        topSection.setOpaque(false);
+        topSection.add(objHeaderRow, BorderLayout.NORTH);
+        topSection.add(bodyStack, BorderLayout.CENTER);
+
+        mainCard.add(topSection, BorderLayout.CENTER);
+        mainCard.add(disclaimerBox, BorderLayout.SOUTH);
+
+        // 3. BOTTOM MOTTO FOOTER BAR
+        JPanel footerBar = createWaveMottoFooter();
+
+        page.add(aboutBanner, BorderLayout.NORTH);
+        page.add(mainCard, BorderLayout.CENTER);
+        page.add(footerBar, BorderLayout.SOUTH);
+
         switchMainPage(page);
     }
+
+    private JPanel createCapabilityPill(Color badgeBg, String iconSymbol, String boldTitle, String description) {
+        RoundedPanel row = new RoundedPanel(20, new Color(241, 247, 255), new Color(216, 228, 244));
+        row.setLayout(new BorderLayout(12, 0));
+        row.setBorder(new EmptyBorder(6, 10, 6, 16));
+        row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44));
+        row.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel circle = new JLabel(iconSymbol, SwingConstants.CENTER) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(badgeBg);
+                g2.fillOval(0, 0, getWidth(), getHeight());
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        circle.setPreferredSize(new Dimension(30, 30));
+        circle.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        circle.setForeground(Color.WHITE);
+
+        JLabel text = new JLabel(
+            "<html><b style='color:#082B52;'>" + boldTitle + "</b> <span style='color:#1E293B;'>" + description + "</span></html>"
+        );
+        text.setFont(new Font("SansSerif", Font.PLAIN, 13));
+
+        row.add(circle, BorderLayout.WEST);
+        row.add(text, BorderLayout.CENTER);
+        return row;
+    }
+
+    private JPanel createWaveMottoFooter() {
+        JPanel footer = new JPanel(new GridBagLayout()) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                int w = getWidth();
+                int h = getHeight();
+
+                g2.setPaint(new GradientPaint(0, 0, new Color(218, 236, 255), w, 0, new Color(164, 208, 250)));
+                g2.fillRoundRect(0, 0, w - 1, h - 1, 18, 18);
+
+                // Subtle bottom wave curve
+                g2.setColor(new Color(28, 118, 210, 38));
+                Path2D wave = new Path2D.Double();
+                wave.moveTo(0, h * 0.65);
+                wave.curveTo(w * 0.35, h * 0.25, w * 0.65, h * 0.9, w, h * 0.45);
+                wave.lineTo(w, h);
+                wave.lineTo(0, h);
+                wave.closePath();
+                g2.fill(wave);
+
+                g2.setColor(new Color(190, 214, 240));
+                g2.drawRoundRect(0, 0, w - 1, h - 1, 18, 18);
+                g2.dispose();
+            }
+        };
+        footer.setOpaque(false);
+        footer.setPreferredSize(new Dimension(0, 42));
+
+        JLabel motto = new JLabel("──────    🛡   PREPARE TODAY, BE SAFER TOMORROW.    ──────");
+        motto.setFont(new Font("SansSerif", Font.BOLD, 12));
+        motto.setForeground(NAVY_BOTTOM);
+        footer.add(motto);
+        return footer;
+    }
+
+    // =========================================================================
+    // 6. FULL-PAGE ADMIN PORTAL
+    // =========================================================================
 
     private void openAdminLogin() {
         JDialog loginDialog = new JDialog(this, "SINAG Administrator Login", true);
@@ -1953,7 +2162,7 @@ public class SinagApp extends JFrame {
     }
 
     // =========================================================================
-    // 6. CUSTOM GRAPHICS COMPONENTS & UI HELPERS
+    // 7. CUSTOM GRAPHICS COMPONENTS & UI HELPERS
     // =========================================================================
 
     private JTable styleModernTable(JTable table) {
@@ -2006,13 +2215,6 @@ public class SinagApp extends JFrame {
         return page;
     }
 
-    private JLabel createFieldLabel(String text) {
-        JLabel label = new JLabel(text + ":");
-        label.setFont(new Font("SansSerif", Font.BOLD, 11));
-        label.setForeground(NAVY_BOTTOM);
-        return label;
-    }
-
     private JButton createStyledButton(String text, Color bgColor) {
         JButton btn = new JButton(text);
         btn.setFont(new Font("SansSerif", Font.BOLD, 11));
@@ -2056,7 +2258,7 @@ public class SinagApp extends JFrame {
     // --- CUSTOM PAINTED UI CLASSES ---
 
     private static class ContentPageBanner extends JPanel {
-        ContentPageBanner(String symbol, String title, String subtitle) {
+        ContentPageBanner(String symbol, String title, String subtitle, boolean circularBadge) {
             setOpaque(false);
             setLayout(new BorderLayout(16, 0));
             setBorder(new EmptyBorder(14, 20, 14, 24));
@@ -2067,12 +2269,18 @@ public class SinagApp extends JFrame {
                     Graphics2D g2 = (Graphics2D) g.create();
                     g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                     g2.setPaint(new GradientPaint(0, 0, new Color(253, 224, 71), getWidth(), getHeight(), SOLAR_GOLD_DK));
-                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
+                    if (circularBadge) {
+                        g2.fillOval(0, 0, getWidth() - 1, getHeight() - 1);
+                        g2.setColor(new Color(255, 255, 255, 160));
+                        g2.drawOval(0, 0, getWidth() - 1, getHeight() - 1);
+                    } else {
+                        g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
+                    }
                     g2.dispose();
                     super.paintComponent(g);
                 }
             };
-            iconTile.setPreferredSize(new Dimension(54, 54));
+            iconTile.setPreferredSize(new Dimension(56, 56));
             iconTile.setFont(new Font("SansSerif", Font.BOLD, 24));
             iconTile.setForeground(NAVY_TOP);
 
@@ -2092,10 +2300,9 @@ public class SinagApp extends JFrame {
             textStack.add(Box.createVerticalStrut(3));
             textStack.add(subLbl);
 
-            // Translucent Shield Badge on Right
             JLabel shieldMark = new JLabel("🛡", SwingConstants.CENTER);
             shieldMark.setFont(new Font("SansSerif", Font.PLAIN, 44));
-            shieldMark.setForeground(new Color(255, 255, 255, 190));
+            shieldMark.setForeground(new Color(255, 255, 255, 195));
 
             add(iconTile, BorderLayout.WEST);
             add(textStack, BorderLayout.CENTER);
@@ -2112,7 +2319,6 @@ public class SinagApp extends JFrame {
             g2.setPaint(new GradientPaint(0, 0, new Color(238, 246, 255), w, 0, new Color(172, 212, 250)));
             g2.fillRoundRect(0, 0, w - 1, h - 1, 20, 20);
 
-            // Diagonal light swoosh
             g2.setColor(new Color(255, 255, 255, 115));
             Path2D swoosh = new Path2D.Double();
             swoosh.moveTo(w * 0.45, h);
@@ -2128,6 +2334,334 @@ public class SinagApp extends JFrame {
         }
     }
 
+    private class AboutHeroBanner extends JPanel {
+        private final ImageIcon logoIcon = loadImageIcon("images/sinag-logo.jpg", 98, 98);
+
+        AboutHeroBanner() {
+            setOpaque(false);
+            setLayout(new BorderLayout(24, 0));
+            setBorder(new EmptyBorder(16, 28, 16, 28));
+
+            // Left Circular SINAG Emblem Badge
+            JLabel emblem = new JLabel("", SwingConstants.CENTER) {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    int s = Math.min(getWidth(), getHeight()) - 2;
+
+                    g2.setColor(SOLAR_GOLD);
+                    g2.fillOval(1, 1, s, s);
+                    g2.setPaint(new GradientPaint(0, 0, NAVY_TOP, s, s, NAVY_BOTTOM));
+                    g2.fillOval(5, 5, s - 8, s - 8);
+
+                    if (logoIcon != null && logoIcon.getIconWidth() > 0) {
+                        Shape clip = new java.awt.geom.Ellipse2D.Double(6, 6, s - 10, s - 10);
+                        g2.setClip(clip);
+                        g2.drawImage(logoIcon.getImage(), 6, 6, s - 10, s - 10, this);
+                        g2.setClip(null);
+                    } else {
+                        g2.setColor(SOLAR_GOLD);
+                        g2.setFont(new Font("SansSerif", Font.BOLD, 28));
+                        FontMetrics fm = g2.getFontMetrics();
+                        g2.drawString("☀", (s - fm.stringWidth("☀")) / 2, 46);
+                        g2.setColor(Color.WHITE);
+                        g2.setFont(new Font("SansSerif", Font.BOLD, 18));
+                        FontMetrics fm2 = g2.getFontMetrics();
+                        g2.drawString("SINAG", (s - fm2.stringWidth("SINAG")) / 2, 74);
+                    }
+                    g2.dispose();
+                }
+            };
+            emblem.setPreferredSize(new Dimension(106, 106));
+
+            // Center Title + Italic Subtitle + "Be Ready. Stay Safe." Pill Tag
+            JPanel centerCol = new JPanel();
+            centerCol.setOpaque(false);
+            centerCol.setLayout(new BoxLayout(centerCol, BoxLayout.Y_AXIS));
+
+            JLabel titleLbl = new JLabel("About SINAG");
+            titleLbl.setFont(new Font("SansSerif", Font.BOLD | Font.ITALIC, 30));
+            titleLbl.setForeground(NAVY_BOTTOM);
+            titleLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            JLabel subLbl = new JLabel("El Niño Awareness and Preparedness System");
+            subLbl.setFont(new Font("SansSerif", Font.ITALIC, 16));
+            subLbl.setForeground(new Color(28, 56, 94));
+            subLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            JPanel mottoRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+            mottoRow.setOpaque(false);
+            mottoRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+            JLabel leftLine = new JLabel("────────");
+            leftLine.setForeground(new Color(148, 184, 224));
+
+            JLabel mottoPill = new JLabel("Be Ready. Stay Safe.", SwingConstants.CENTER) {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(new Color(184, 216, 250));
+                    g2.fillRoundRect(0, 0, getWidth(), getHeight(), getHeight(), getHeight());
+                    g2.dispose();
+                    super.paintComponent(g);
+                }
+            };
+            mottoPill.setFont(new Font("SansSerif", Font.BOLD | Font.ITALIC, 13));
+            mottoPill.setForeground(NAVY_BOTTOM);
+            mottoPill.setBorder(new EmptyBorder(5, 22, 5, 22));
+
+            JLabel rightLine = new JLabel("────────");
+            rightLine.setForeground(new Color(148, 184, 224));
+
+            mottoRow.add(leftLine);
+            mottoRow.add(mottoPill);
+            mottoRow.add(rightLine);
+
+            centerCol.add(titleLbl);
+            centerCol.add(Box.createVerticalStrut(2));
+            centerCol.add(subLbl);
+            centerCol.add(Box.createVerticalStrut(8));
+            centerCol.add(mottoRow);
+
+            add(emblem, BorderLayout.WEST);
+            add(centerCol, BorderLayout.CENTER);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth();
+            int h = getHeight();
+
+            g2.setPaint(new GradientPaint(0, 0, new Color(242, 248, 255), w, 0, new Color(186, 220, 252)));
+            g2.fillRoundRect(0, 0, w - 1, h - 1, 22, 22);
+
+            // Subtle climate & community silhouette watermarks on right
+            g2.setColor(new Color(110, 166, 224, 65));
+            g2.fillOval(w - 230, 22, 68, 68);
+            g2.setColor(new Color(224, 240, 255));
+            g2.fillOval(w - 206, 46, 20, 20);
+
+            int hx = w - 135;
+            int hy = 46;
+            g2.setColor(new Color(110, 166, 224, 75));
+            g2.fillRect(hx, hy + 18, 56, 38);
+            g2.fillPolygon(new int[]{hx - 8, hx + 28, hx + 64}, new int[]{hy + 18, hy, hy + 18}, 3);
+
+            g2.setColor(new Color(196, 218, 242));
+            g2.drawRoundRect(0, 0, w - 1, h - 1, 22, 22);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    private static class QuizOptionCard extends JPanel {
+        enum State { DEFAULT, SELECTED, CORRECT, WRONG, ELIMINATED }
+
+        private State state = State.DEFAULT;
+        private boolean hovered = false;
+        private final JRadioButton radio;
+        private final JLabel letterBadge;
+        private final JLabel optionText;
+
+        QuizOptionCard(char letter) {
+            setOpaque(false);
+            setLayout(new BorderLayout(12, 0));
+            setBorder(new EmptyBorder(7, 14, 7, 14));
+            setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+            radio = new JRadioButton();
+            radio.setOpaque(false);
+            radio.setFocusPainted(false);
+
+            letterBadge = new JLabel(String.valueOf(letter), SwingConstants.CENTER) {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    Color bg = switch (state) {
+                        case SELECTED   -> NAVY_TOP;
+                        case CORRECT    -> GREEN_ACTION;
+                        case WRONG      -> new Color(220, 38, 38);
+                        case ELIMINATED -> new Color(226, 232, 240);
+                        default         -> new Color(224, 238, 254);
+                    };
+                    g2.setColor(bg);
+                    g2.fillOval(0, 0, getWidth(), getHeight());
+                    g2.dispose();
+                    super.paintComponent(g);
+                }
+            };
+            letterBadge.setPreferredSize(new Dimension(26, 26));
+            letterBadge.setFont(new Font("SansSerif", Font.BOLD, 12));
+            letterBadge.setForeground(NAVY_TOP);
+
+            JPanel leftCluster = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+            leftCluster.setOpaque(false);
+            leftCluster.add(radio);
+            leftCluster.add(letterBadge);
+
+            optionText = new JLabel("");
+            optionText.setFont(new Font("SansSerif", Font.BOLD, 13));
+            optionText.setForeground(NAVY_BOTTOM);
+
+            add(leftCluster, BorderLayout.WEST);
+            add(optionText, BorderLayout.CENTER);
+
+            MouseAdapter clickSelect = new MouseAdapter() {
+                @Override
+                public void mouseEntered(MouseEvent e) {
+                    hovered = true;
+                    repaint();
+                }
+                @Override
+                public void mouseExited(MouseEvent e) {
+                    hovered = false;
+                    repaint();
+                }
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    if (radio.isEnabled()) {
+                        radio.doClick();
+                    }
+                }
+            };
+            addMouseListener(clickSelect);
+            optionText.addMouseListener(clickSelect);
+        }
+
+        public JRadioButton getRadioButton() {
+            return radio;
+        }
+
+        public boolean isSelected() {
+            return radio.isSelected();
+        }
+
+        public boolean isOptionEnabled() {
+            return radio.isEnabled();
+        }
+
+        public void setOptionEnabled(boolean enabled) {
+            radio.setEnabled(enabled);
+        }
+
+        public void setOptionText(String text) {
+            optionText.setText(text);
+        }
+
+        public void setVisualState(State newState) {
+            this.state = newState;
+            switch (newState) {
+                case SELECTED -> {
+                    letterBadge.setForeground(Color.WHITE);
+                    optionText.setForeground(NAVY_BOTTOM);
+                }
+                case CORRECT -> {
+                    letterBadge.setForeground(Color.WHITE);
+                    optionText.setForeground(new Color(22, 101, 52));
+                }
+                case WRONG -> {
+                    letterBadge.setForeground(Color.WHITE);
+                    optionText.setForeground(new Color(153, 27, 27));
+                }
+                case ELIMINATED -> {
+                    letterBadge.setForeground(TEXT_MUTED);
+                    optionText.setForeground(TEXT_MUTED);
+                }
+                default -> {
+                    letterBadge.setForeground(NAVY_TOP);
+                    optionText.setForeground(NAVY_BOTTOM);
+                }
+            }
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            int w = getWidth();
+            int h = getHeight();
+
+            Color fill = switch (state) {
+                case SELECTED   -> new Color(232, 244, 255);
+                case CORRECT    -> new Color(220, 252, 231);
+                case WRONG      -> new Color(254, 226, 226);
+                case ELIMINATED -> new Color(241, 245, 249);
+                default         -> (hovered && radio.isEnabled()) ? new Color(242, 248, 255) : Color.WHITE;
+            };
+            Color border = switch (state) {
+                case SELECTED   -> new Color(14, 102, 204);
+                case CORRECT    -> GREEN_ACTION;
+                case WRONG      -> new Color(220, 38, 38);
+                default         -> new Color(214, 226, 242);
+            };
+
+            g2.setColor(fill);
+            g2.fillRoundRect(0, 0, w - 1, h - 1, 14, 14);
+            g2.setColor(border);
+            g2.setStroke(new BasicStroke(state == State.DEFAULT ? 1.1f : 1.8f));
+            g2.drawRoundRect(0, 0, w - 1, h - 1, 14, 14);
+            g2.dispose();
+            super.paintComponent(g);
+        }
+    }
+
+    private static class EarthWaterIllustration extends JComponent {
+        EarthWaterIllustration() {
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            // Soft sky halo
+            g2.setColor(new Color(214, 238, 255));
+            g2.fillOval(12, 14, 118, 118);
+
+            // Earth globe
+            g2.setPaint(new GradientPaint(18, 20, new Color(56, 152, 236), 118, 120, new Color(18, 92, 178)));
+            g2.fillOval(18, 20, 104, 104);
+
+            // Green continents
+            g2.setColor(new Color(74, 184, 96));
+            g2.fillOval(34, 34, 34, 28);
+            g2.fillOval(42, 66, 38, 36);
+            g2.fillOval(78, 36, 26, 24);
+
+            g2.setColor(NAVY_TOP);
+            g2.setStroke(new BasicStroke(1.8f));
+            g2.drawOval(18, 20, 104, 104);
+
+            // Large Water Droplet on bottom-right
+            Path2D drop = new Path2D.Double();
+            double dx = 114, dy = 52;
+            drop.moveTo(dx, dy);
+            drop.curveTo(dx + 34, dy + 42, dx + 34, dy + 84, dx, dy + 84);
+            drop.curveTo(dx - 34, dy + 84, dx - 34, dy + 42, dx, dy);
+            drop.closePath();
+
+            g2.setPaint(new GradientPaint(86, 62, new Color(165, 228, 255), 138, 134, new Color(56, 168, 236)));
+            g2.fill(drop);
+            g2.setColor(NAVY_TOP);
+            g2.draw(drop);
+
+            // Leaf inside droplet
+            g2.setColor(new Color(46, 168, 82));
+            g2.fillOval(104, 94, 20, 26);
+            g2.setColor(new Color(22, 101, 52));
+            g2.drawLine(114, 92, 114, 124);
+
+            g2.dispose();
+        }
+    }
+
     private static class ContentListItemCard extends JPanel {
         private final boolean selected;
 
@@ -2137,19 +2671,16 @@ public class SinagApp extends JFrame {
             setLayout(new BorderLayout(10, 0));
             setBorder(new EmptyBorder(8, 10, 8, 10));
 
-            // Left Category/Type Symbol
             JLabel leadIcon = new JLabel("✦", SwingConstants.CENTER);
             leadIcon.setFont(new Font("SansSerif", Font.BOLD, 14));
             leadIcon.setForeground(selected ? NAVY_BOTTOM : NAVY_TOP);
             leadIcon.setPreferredSize(new Dimension(24, 24));
 
-            // Middle Title + Category Subtitle
             JLabel textLbl = new JLabel("<html><div style='width:162px;'>"
                     + "<b style='font-size:11px; color:#041834;'>" + escape(item.getTitle()) + "</b><br>"
                     + "<span style='font-size:9px; color:#5C6C84;'>" + escape(item.getCategory()) + "</span>"
                     + "</div></html>");
 
-            // Right Circular Number Pill Badge
             JPanel badgeWrap = new JPanel(new GridBagLayout());
             badgeWrap.setOpaque(false);
 
@@ -2218,11 +2749,9 @@ public class SinagApp extends JFrame {
             Shape clip = new RoundRectangle2D.Double(0, 4, w, h - 4, 16, 16);
             g2.setClip(clip);
 
-            // Sky gradient
             g2.setPaint(new GradientPaint(0, 4, new Color(166, 212, 248), 0, h, new Color(214, 236, 252)));
             g2.fillRect(0, 4, w, h);
 
-            // Distant blue hills
             g2.setColor(new Color(110, 166, 218));
             Path2D hills = new Path2D.Double();
             hills.moveTo(0, h * 0.62);
@@ -2232,11 +2761,9 @@ public class SinagApp extends JFrame {
             hills.closePath();
             g2.fill(hills);
 
-            // Green foreground lawn
             g2.setColor(new Color(44, 138, 86));
             g2.fillRoundRect(-10, (int) (h * 0.72), w + 20, h, 24, 24);
 
-            // Stylized community house
             int hx = (int) (w * 0.28);
             int hy = (int) (h * 0.44);
             g2.setColor(new Color(252, 243, 218));
@@ -2249,7 +2776,6 @@ public class SinagApp extends JFrame {
             );
             g2.fillPolygon(roof);
 
-            // Windows
             g2.setColor(SOLAR_GOLD);
             g2.fillRect(hx + 12, hy + 21, 10, 10);
             g2.fillRect(hx + 40, hy + 21, 10, 10);
@@ -2363,8 +2889,8 @@ public class SinagApp extends JFrame {
     }
 
     private static class PillButton extends JButton {
-        private final Color baseColor;
-        private final Color hoverColor;
+        private Color baseColor;
+        private Color hoverColor;
 
         PillButton(String text, Color baseColor, Color hoverColor, Color textColor) {
             super(text);
@@ -2377,11 +2903,21 @@ public class SinagApp extends JFrame {
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         }
 
+        public void setColors(Color baseColor, Color hoverColor) {
+            this.baseColor = baseColor;
+            this.hoverColor = hoverColor;
+            repaint();
+        }
+
         @Override
         protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setColor(getModel().isRollover() ? hoverColor : baseColor);
+            if (!isEnabled()) {
+                g2.setColor(new Color(195, 206, 220));
+            } else {
+                g2.setColor(getModel().isRollover() ? hoverColor : baseColor);
+            }
             g2.fillRoundRect(0, 0, getWidth(), getHeight(), getHeight(), getHeight());
             g2.dispose();
             super.paintComponent(g);
