@@ -75,9 +75,9 @@ During El Niño, information about drought, heat, water shortage, and safety mea
 
 | Name | Role |
 |------|------|
-| **Cabrera, Dwyane Lloyd D.** | GUI and user-module lead, help design the Java GUI, main menu, navigation, and public user functions. |
-| **Ramirez, Fatima C.** | Help organize educational content and advisories and implement database storage, Readme and paper making. |
-| **Villanueva, Adrian Justine M.** | Quiz and integration lead, help implement quiz mechanics, scoring and feedback, integrate modules, and coordinate testing. |
+| **Cabrera, Dwyane Lloyd D.** | GUI and user-module lead, design the Java GUI, main menu, navigation, and public user functions. |
+| **Ramirez, Fatima C.** |  Quiz and integration lead, help implement quiz mechanics, scoring and feedback, integrate modules, and coordinate testing. Readme and paper making. |
+| **Villanueva, Adrian Justine M.** | Help organize educational content and advisories, Paper making, and coordinate testing. |
 
 ---
 
@@ -98,7 +98,21 @@ During El Niño, information about drought, heat, water shortage, and safety mea
 
 ## ▶️ Instructions for Running the Program
 
-_Coming soon._
+**Requirements**
+
+- Java Development Kit (JDK) 17 or higher
+- Visual Studio Code with the Extension Pack for Java
+- Internet connection (for the weather feature)
+
+**Steps**
+
+1. Download or clone the repository: `https://github.com/rndlcbr/Sinag-App.git`
+2. Open the `Sinag-App` folder in Visual Studio Code.
+3. Wait until the status bar at the bottom shows **Java: Ready**.
+4. Open `SinagApp.java` inside `src/main/java/com/sinag`.
+5. Click the **Run** button at the top right of the editor, or press `F5`.
+6. The SINAG window will open. Use the menu on the left to browse articles, advisories, FAQs, preparedness guides, and the quiz.
+7. To manage content, click **Admin Portal** at the top right and enter the admin password.
 
 ---
 
