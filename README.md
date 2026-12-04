@@ -315,9 +315,9 @@ classDiagram
 
 ## 🤝 Project Contributors
 
-1. Cabrera, Dwyane Lloyd D.                   <img width="2175" height="2175" alt="1786586216910 (1)" src="https://github.com/user-attachments/assets/c91a2724-a94a-49ed-8352-98fd239ed15e" />
+1. Cabrera, Dwyane Lloyd D.                   <img width="500" height="500" alt="1786586216910 (1)" src="https://github.com/user-attachments/assets/c91a2724-a94a-49ed-8352-98fd239ed15e" />
 
-2. Ramirez, Fatima C.                        <img width="1086" height="1448" alt="image" src="https://github.com/user-attachments/assets/e6e9d138-1d25-4e14-bc37-2d5b0513e7f2" />
+2. Ramirez, Fatima C.                        <img width="500" height="570" alt="image" src="https://github.com/user-attachments/assets/e6e9d138-1d25-4e14-bc37-2d5b0513e7f2" />
 
-3. Villanueva, Adrian Justine M.            <img width="1930" height="1910" alt="image" src="https://github.com/user-attachments/assets/47b29f7e-3255-43c3-b85b-f0543997696d" />
+3. Villanueva, Adrian Justine M.            <img width="500" height="500" alt="image" src="https://github.com/user-attachments/assets/47b29f7e-3255-43c3-b85b-f0543997696d" />
     
