@@ -76,7 +76,7 @@ During El Niño, information about drought, heat, water shortage, and safety mea
 | Name | Role |
 |------|------|
 | **Cabrera, Dwyane Lloyd D.** | GUI and user-module lead, design the Java GUI, main menu, navigation, and public user functions. |
-| **Ramirez, Fatima C.** |  Quiz and integration lead, help implement quiz mechanics, scoring and feedback, integrate modules, and coordinate testing. Readme and paper making. |
+| **Ramirez, Fatima C.** | Quiz and integration lead, help implement quiz mechanics, scoring and feedback, integrate modules, and coordinate testing. Readme and paper making. |
 | **Villanueva, Adrian Justine M.** | Help organize educational content and advisories, Paper making, and coordinate testing. |
 
 ---
@@ -116,6 +116,172 @@ During El Niño, information about drought, heat, water shortage, and safety mea
 
 ---
 
+## 🏗️ System Architecture (UML Class Diagram)
+
+```mermaid
+%%{init: {'themeVariables': {'fontSize': '18px', 'fontFamily': 'Sans-Serif'}}}%%
+classDiagram
+    direction TB
+
+    %% --- SUBCLASSES ---
+    class Article {
+        -String authorRole
+        -int estimatedReadMinutes
+        +Article(...)
+        +displaySummary() void
+    }
+
+    class Advisory {
+        -String alertLevel
+        -String affectedArea
+        +Advisory(...)
+        +displaySummary() void
+    }
+
+    class FAQ {
+        -String questionPrompt
+        -boolean isVerified
+        +FAQ(...)
+        +displaySummary() void
+    }
+
+    class PreparednessGuide {
+        -List~String~ checklistSteps
+        -String targetAudience
+        +PreparednessGuide(...)
+        +displaySummary() void
+    }
+
+    %% --- CORE ABSTRACT CLASS ---
+    class Content {
+        <<abstract>>
+        -int id
+        -ContentType type
+        -ContentCategory category
+        -String title
+        -String body
+        -String source
+        -String publishedDate
+        -String imagePath
+        +Content(...)
+        +getId() int
+        +getTitle() String
+        +getBody() String
+        +displaySummary()* void
+    }
+
+    %% --- QUIZ & SERVICE CLASSES ---
+    class QuizQuestion {
+        -int id
+        -ContentCategory category
+        -String question
+        -String choiceA
+        -String choiceB
+        -String choiceC
+        -String choiceD
+        -String correct
+        -String explanation
+        +QuizQuestion(...)
+        +checkAnswer(String) boolean
+        +getChoices() String[]
+        +getChoice(String) String
+    }
+
+    class Database {
+        -String dbUrl
+        +getContent(...) List~Content~
+        +addContent(...) void
+        +updateContent(...) void
+        +deleteContent(int) void
+        +getQuestions(...) List~QuizQuestion~
+        +addQuestion(...) void
+        +updateQuestion(...) void
+        +deleteQuestion(int) void
+    }
+
+    class WeatherService {
+        +fetchLiveWeather()$ String
+    }
+
+    class SinagApp {
+        -Database db
+        -List~QuizQuestion~ quizQuestions
+        -int currentQuestionIndex
+        -int quizScore
+        -int currentStreak
+        -boolean fiftyFiftyUsed
+        +SinagApp()
+        +showHome() void
+        +showContentPage(String) void
+        +showQuiz() void
+        +showAbout() void
+        +openAdminLogin() void
+        +showAdminDashboard() void
+        +main(String[])$ void
+    }
+
+    %% --- INTERFACES & ENUMERATIONS ---
+    class Searchable {
+        <<interface>>
+        +matchesKeyword(String) boolean
+        +filterByCategory(ContentCategory) boolean
+    }
+
+    class ContentType {
+        <<enumeration>>
+        ARTICLE
+        ADVISORY
+        FAQ
+        GUIDE
+    }
+
+    class ContentCategory {
+        <<enumeration>>
+        BASICS
+        EFFECTS
+        WATER_CONSERVATION
+        HEAT_SAFETY
+        PREPAREDNESS
+        OTHER
+    }
+
+    %% --- RELATIONSHIPS ---
+    Article --|> Content : extends
+    Advisory --|> Content : extends
+    FAQ --|> Content : extends
+    PreparednessGuide --|> Content : extends
+
+    Content ..> ContentType : uses
+    Content ..> ContentCategory : uses
+    QuizQuestion ..> ContentCategory : uses
+
+    Content ..|> Searchable : implements
+    QuizQuestion ..|> Searchable : implements
+
+    SinagApp ..> Database : uses
+    SinagApp ..> WeatherService : uses
+    SinagApp ..> Content : displays
+    SinagApp ..> QuizQuestion : manages
+    Database ..> Content : persists
+    Database ..> QuizQuestion : persists
+
+    %% --- STYLING ---
+    style Article fill:#e8f8ed,stroke:#4ade80,stroke-width:2px,color:#14532d
+    style Advisory fill:#e0f7fa,stroke:#38bdf8,stroke-width:2px,color:#0c4a6e
+    style FAQ fill:#fff3e0,stroke:#fb923c,stroke-width:2px,color:#7c2d12
+    style PreparednessGuide fill:#f3e8ff,stroke:#c084fc,stroke-width:2px,color:#581c87
+    style Content fill:#e6fffa,stroke:#2dd4bf,stroke-width:2px,color:#134e4a
+    style QuizQuestion fill:#eef2ff,stroke:#818cf8,stroke-width:2px,color:#312e81
+    style Database fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
+    style WeatherService fill:#ecfeff,stroke:#06b6d4,stroke-width:2px,color:#164e63
+    style SinagApp fill:#eff6ff,stroke:#3b82f6,stroke-width:2px,color:#1e3a8a
+    style ContentType fill:#fefce8,stroke:#eab308,stroke-width:2px,color:#713f12
+    style ContentCategory fill:#fef2f2,stroke:#f87171,stroke-width:2px,color:#7f1d1d
+    style Searchable fill:#fdf4ff,stroke:#e879f9,stroke-width:2px,color:#701a75
+```
+
+---
+
 ## 📸 Sample Screenshots
 
 <img width="1915" height="1101" alt="image" src="https://github.com/user-attachments/assets/1682a9be-4f46-4cae-919d-197ddf490c2a" />
@@ -127,9 +293,6 @@ During El Niño, information about drought, heat, water shortage, and safety mea
 <img width="1917" height="1092" alt="image" src="https://github.com/user-attachments/assets/1a4841a5-a219-416c-b319-0ab892f499ce" />
 
 <img width="1916" height="1097" alt="image" src="https://github.com/user-attachments/assets/e25ec908-3b13-46e8-a3d3-20e81bf8a6d8" />
-
-
-
 
 ---
 
