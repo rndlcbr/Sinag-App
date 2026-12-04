@@ -322,7 +322,7 @@ classDiagram
       <b>Cabrera, Dwyane Lloyd D.</b>
     </td>
     <td align="center" width="220">
-      <img width="1086" height="1086" alt="a34d0e59-f369-4326-bc78-628040d2acc8" src="https://github.com/user-attachments/assets/7101f1e6-02c8-4011-89db-c7a458b001cf" />><br />
+      <img width="1086" height="1086" alt="a34d0e59-f369-4326-bc78-628040d2acc8" src="https://github.com/user-attachments/assets/7101f1e6-02c8-4011-89db-c7a458b001cf" /><br />
       <b>Ramirez, Fatima C.</b>
     </td>
     <td align="center" width="220">
