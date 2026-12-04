@@ -25,11 +25,14 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Modern, interactive Swing UI for SINAG: El Niño Awareness and Preparedness System.
+ * OOP PRINCIPLE: INHERITANCE
+ * SinagApp extends JFrame, inheriting window creation, sizing, borders,
+ * title bar, and event-loop capabilities from Java Swing's JFrame class.
  */
 public class SinagApp extends JFrame {
 
     // --- THEME PALETTE ---
+    // OOP PRINCIPLE: ENCAPSULATION (Constants are declared private so external classes cannot alter UI colors)
     private static final Color NAVY_TOP      = new Color(8, 43, 82);
     private static final Color NAVY_BOTTOM   = new Color(4, 24, 52);
     private static final Color TEAL_PRIMARY  = new Color(13, 148, 136);
@@ -44,12 +47,15 @@ public class SinagApp extends JFrame {
     private static final Color BORDER_LIGHT  = new Color(214, 224, 236);
 
     // --- CORE SERVICES & STATE ---
+    // OOP PRINCIPLE: ENCAPSULATION & ABSTRACTION
+    // Fields are 'private' to protect internal app state. 'Database' abstracts away raw SQL/JDBC queries.
     private final Database db = new Database();
     private final JPanel mainContentArea = new JPanel(new BorderLayout());
     private final List<NavPillButton> navButtons = new ArrayList<>();
     private String activeMenuKey = "Home";
 
     // --- QUIZ STATE ---
+    // OOP PRINCIPLE: ENCAPSULATION (Quiz progress, score, timer, and streaks are hidden inside SinagApp)
     private List<QuizQuestion> quizQuestions = new ArrayList<>();
     private int currentQuestionIndex = 0;
     private int quizScore = 0;
@@ -60,6 +66,11 @@ public class SinagApp extends JFrame {
     private int bestStreak = 0;
     private boolean fiftyFiftyUsed = false;
 
+    /**
+     * FUNCTION: Main Application Constructor
+     * Initializes the main JFrame window, attaches the left sidebar and top header,
+     * wraps the center workspace in a rounded container, and loads the Home screen.
+     */
     public SinagApp() {
         setTitle("SINAG – El Niño Awareness and Preparedness System");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -90,6 +101,10 @@ public class SinagApp extends JFrame {
     // 1. TOP UTILITY HEADER & FULL-HEIGHT NAVY SIDEBAR
     // =========================================================================
 
+    /**
+     * FUNCTION: Resource Image Loader
+     * Searches file paths and classpath resources to load and resize local UI icons (logo, banners).
+     */
     private ImageIcon loadImageIcon(String relativePath, int width, int height) {
         try {
             String fileName = relativePath.substring(relativePath.lastIndexOf('/') + 1);
@@ -120,7 +135,12 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * FUNCTION: Builds the Top Navigation Header
+     * Displays the system tagline on the left and the Admin Portal button + profile icon on the right.
+     */
     private JPanel createHeader() {
+        // OOP PRINCIPLE: INHERITANCE & POLYMORPHISM (Anonymous subclass of JPanel overriding paintComponent)
         JPanel header = new JPanel(new BorderLayout()) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -156,6 +176,7 @@ public class SinagApp extends JFrame {
         adminBtn.setBorder(new EmptyBorder(9, 18, 9, 18));
         adminBtn.addActionListener(e -> openAdminLogin());
 
+        // OOP PRINCIPLE: POLYMORPHISM (Overrides JLabel.paintComponent to draw a circular badge)
         JLabel profileBadge = new JLabel("👤", SwingConstants.CENTER) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -186,7 +207,12 @@ public class SinagApp extends JFrame {
         return header;
     }
 
+    /**
+     * FUNCTION: Builds the Left Navigation Sidebar
+     * Renders the SINAG logo, wave graphics, navigation menu buttons (Home, Articles, etc.), and Exit button.
+     */
     private JPanel createSidebar() {
+        // OOP PRINCIPLE: INHERITANCE & POLYMORPHISM (Custom JPanel painting gradient & gold wave graphics)
         JPanel sidebar = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -326,6 +352,9 @@ public class SinagApp extends JFrame {
         return sidebar;
     }
 
+    /**
+     * FUNCTION: Highlights the Active Sidebar Menu Button
+     */
     private void setActiveNav(String key) {
         activeMenuKey = key;
         for (NavPillButton btn : navButtons) {
@@ -334,9 +363,14 @@ public class SinagApp extends JFrame {
     }
 
     // =========================================================================
-    // 2. HOME DASHBOARD (Hero Banner + Glass Weather Card + Gradient Modules)
+    // 2. HOME DASHBOARD
     // =========================================================================
 
+    /**
+     * FUNCTION: Renders the Main Dashboard ("Home")
+     * Displays the Hero Banner, fetches live Batangas City weather asynchronously,
+     * and lays out the 4 quick-access module cards (Articles, Advisories, Guides, Quiz).
+     */
     private void showHome() {
         setActiveNav("Home");
         JPanel homePanel = new JPanel(new BorderLayout(0, 16));
@@ -440,6 +474,12 @@ public class SinagApp extends JFrame {
         weatherCard.add(weatherBottom, BorderLayout.SOUTH);
         heroBanner.add(weatherCard, BorderLayout.EAST);
 
+        /**
+         * OOP PRINCIPLE: ABSTRACTION & POLYMORPHISM
+         * SwingWorker abstracts background thread management and HTTP networking.
+         * We override doInBackground() (network call) and done() (safe UI update)
+         * so the Swing Event Dispatch Thread never freezes while fetching weather.
+         */
         new SwingWorker<String, Void>() {
             @Override
             protected String doInBackground() {
@@ -585,6 +625,9 @@ public class SinagApp extends JFrame {
         switchMainPage(homePanel);
     }
 
+    /**
+     * OOP PRINCIPLE: ENCAPSULATION (Enum bundling color themes & symbols for each module card)
+     */
     private enum ModuleCardStyle {
         BLUE(
             new Color(224, 241, 255), new Color(156, 206, 252), new Color(165, 208, 248),
@@ -621,6 +664,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * FUNCTION: Factory Method for Dashboard Module Cards
+     * Builds an interactive card with hover highlight and click navigation via Runnable callback.
+     */
     private void addDashboardModuleCard(JPanel parentGrid, ModuleCardStyle style, String title,
                                         String desc, String buttonText, Runnable onClickAction) {
         GradientModuleCard card = new GradientModuleCard(style);
@@ -711,6 +758,12 @@ public class SinagApp extends JFrame {
     // 3. UNIFIED CONTENT READER + ENLARGED POP-UP READER DIALOG
     // =========================================================================
 
+    /**
+     * FUNCTION: Unified Educational Content Browser
+     * OOP PRINCIPLE: ABSTRACTION & POLYMORPHISM
+     * One reusable view dynamically handles Articles, Advisories, FAQs, and Guides
+     * based on the 'contentType' parameter, querying Database and rendering Content objects.
+     */
     private void showContentPage(String contentType) {
         setActiveNav(contentType);
 
@@ -874,6 +927,7 @@ public class SinagApp extends JFrame {
         itemList.setOpaque(false);
         itemList.setBackground(Color.WHITE);
 
+        // OOP PRINCIPLE: POLYMORPHISM (Custom ListCellRenderer swaps row rendering into ContentListItemCard)
         itemList.setCellRenderer((list, value, index, isSelected, cellHasFocus) ->
             new ContentListItemCard(value, index + 1, isSelected)
         );
@@ -885,12 +939,8 @@ public class SinagApp extends JFrame {
         leftScroll.getVerticalScrollBar().setUnitIncrement(14);
         leftScroll.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
-        JPanel leftFooterArt = new CommunityIllustrationFooter();
-        leftFooterArt.setPreferredSize(new Dimension(0, 92));
-
         leftCard.add(leftCardHeader, BorderLayout.NORTH);
         leftCard.add(leftScroll, BorderLayout.CENTER);
-        leftCard.add(leftFooterArt, BorderLayout.SOUTH);
 
         RoundedPanel readerCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
         readerCard.setLayout(new BorderLayout(0, 12));
@@ -1051,6 +1101,10 @@ public class SinagApp extends JFrame {
         switchMainPage(page);
     }
 
+    /**
+     * FUNCTION: Decodes Stored Content Images
+     * Converts Base64 "data:image..." strings (stored in DB) or local file paths into a BufferedImage.
+     */
     private BufferedImage decodeContentImage(String imgPath) {
         if (imgPath == null || imgPath.isBlank()) return null;
         try {
@@ -1066,6 +1120,10 @@ public class SinagApp extends JFrame {
         return null;
     }
 
+    /**
+     * FUNCTION: Full-Screen Pop-up Reader Modal
+     * Opens a larger JDialog modal with enlarged typography and full image preview for easier reading.
+     */
     private void openExpandedReaderDialog(Content item) {
         JDialog readerDialog = new JDialog(this, "SINAG Reader  •  " + item.getType(), true);
         readerDialog.setSize(940, 720);
@@ -1078,7 +1136,6 @@ public class SinagApp extends JFrame {
         outerShell.setBackground(BG_CANVAS);
         outerShell.setBorder(new EmptyBorder(18, 22, 18, 22));
 
-        // Top Navy Banner Header
         JPanel topBanner = new JPanel(new BorderLayout(14, 0)) {
             @Override
             protected void paintComponent(Graphics g) {
@@ -1116,12 +1173,10 @@ public class SinagApp extends JFrame {
         topBanner.add(typeTag, BorderLayout.WEST);
         topBanner.add(metaHeader, BorderLayout.CENTER);
 
-        // Main White Reading Sheet
         RoundedPanel sheetCard = new RoundedPanel(22, Color.WHITE, BORDER_LIGHT);
         sheetCard.setLayout(new BorderLayout(0, 14));
         sheetCard.setBorder(new EmptyBorder(22, 28, 20, 28));
 
-        // Title Header with Gold Vertical Accent Bar
         JPanel titleRow = new JPanel(new BorderLayout(14, 0));
         titleRow.setOpaque(false);
 
@@ -1145,7 +1200,6 @@ public class SinagApp extends JFrame {
         titleRow.add(goldBar, BorderLayout.WEST);
         titleRow.add(fullTitle, BorderLayout.CENTER);
 
-        // Scrollable Centered Image (True Aspect Ratio) + Enlarged Body Text
         ScrollablePanel bodyContainer = new ScrollablePanel();
         bodyContainer.setLayout(new BoxLayout(bodyContainer, BoxLayout.Y_AXIS));
         bodyContainer.setBackground(Color.WHITE);
@@ -1177,7 +1231,6 @@ public class SinagApp extends JFrame {
         scrollPane.getVerticalScrollBar().setUnitIncrement(18);
         scrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
 
-        // Bottom Close Button Bar
         JPanel footerBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
         footerBar.setOpaque(false);
 
@@ -1203,6 +1256,11 @@ public class SinagApp extends JFrame {
     // 4. INTERACTIVE GAMIFIED QUIZ (Modern Card UI + Timer + Streak + 50/50)
     // =========================================================================
 
+    /**
+     * FUNCTION: Interactive Quiz Module
+     * Manages the 20-second Swing Timer, streak counter, 50/50 lifeline elimination,
+     * answer verification via QuizQuestion.checkAnswer(), and final readiness rank calculation.
+     */
     private void showQuiz() {
         setActiveNav("Quiz");
         JPanel page = new JPanel(new BorderLayout(0, 10));
@@ -1424,6 +1482,7 @@ public class SinagApp extends JFrame {
             }
 
             boolean isTimeout = (userAnswer == null);
+            // OOP PRINCIPLE: ENCAPSULATION (QuizQuestion validates the answer internally via checkAnswer)
             boolean isCorrect = !isTimeout && currentQ.checkAnswer(userAnswer);
 
             int correctIdx = currentQ.getCorrect().charAt(0) - 'A';
@@ -1573,6 +1632,10 @@ public class SinagApp extends JFrame {
         switchMainPage(page);
     }
 
+    /**
+     * FUNCTION: Loads Next Quiz Question into UI
+     * Updates the progress bar, populates the 4 QuizOptionCards, and restarts the 20s countdown.
+     */
     private void displayCurrentQuestion(JLabel progressLabel, JProgressBar progressBar, JLabel timerLabel,
                                         JTextArea questionArea, QuizOptionCard[] optionCards, ButtonGroup choiceGroup,
                                         JTextArea feedbackArea, PillButton actionBtn, PillButton lifelineBtn) {
@@ -1607,9 +1670,13 @@ public class SinagApp extends JFrame {
     }
 
     // =========================================================================
-    // 5. ABOUT SINAG PAGE (Hero Emblem Banner + Pill Capabilities + Disclaimer)
+    // 5. ABOUT SINAG PAGE
     // =========================================================================
 
+    /**
+     * FUNCTION: Renders the "About SINAG" Information Page
+     * Shows the system emblem, objectives, core capability pills, and PAGASA/LGU disclaimer.
+     */
     private void showAbout() {
         setActiveNav("About");
         JPanel page = new JPanel(new BorderLayout(0, 14));
@@ -1735,6 +1802,9 @@ public class SinagApp extends JFrame {
         switchMainPage(page);
     }
 
+    /**
+     * FUNCTION: Helper to Create Capability Pill Rows on the About Page
+     */
     private JPanel createCapabilityPill(Color badgeBg, String iconSymbol, String boldTitle, String description) {
         RoundedPanel row = new RoundedPanel(20, new Color(241, 247, 255), new Color(216, 228, 244));
         row.setLayout(new BorderLayout(12, 0));
@@ -1767,6 +1837,9 @@ public class SinagApp extends JFrame {
         return row;
     }
 
+    /**
+     * FUNCTION: Creates the Reusable Bottom Wave Motto Banner
+     */
     private JPanel createWaveMottoFooter() {
         JPanel footer = new JPanel(new GridBagLayout()) {
             @Override
@@ -1804,9 +1877,13 @@ public class SinagApp extends JFrame {
     }
 
     // =========================================================================
-    // 6. FULL-PAGE ADMIN PORTAL
+    // 6. FULL-PAGE ADMIN PORTAL (CRUD Management)
     // =========================================================================
 
+    /**
+     * FUNCTION: Administrator Authentication Dialog
+     * Validates admin credentials before granting access to the Admin Portal.
+     */
     private void openAdminLogin() {
         JDialog loginDialog = new JDialog(this, "SINAG Administrator Login", true);
         loginDialog.setSize(360, 220);
@@ -1853,6 +1930,10 @@ public class SinagApp extends JFrame {
         loginDialog.setVisible(true);
     }
 
+    /**
+     * FUNCTION: Administrator Dashboard View
+     * Houses tabbed CRUD panels for managing Educational Content and Quiz Questions.
+     */
     private void showAdminDashboard() {
         setActiveNav("");
         JPanel page = createPageContainer("Administrator Portal", "Add, update, or remove educational content, images, and quiz questions.");
@@ -1877,12 +1958,16 @@ public class SinagApp extends JFrame {
         switchMainPage(page);
     }
 
+    /**
+     * FUNCTION: Admin Tab for Educational Content (Create, Read, Update, Delete)
+     */
     private JPanel createContentAdminTab() {
         JPanel panel = new JPanel(new BorderLayout(10, 12));
         panel.setBackground(Color.WHITE);
         panel.setBorder(new EmptyBorder(16, 16, 16, 16));
 
         String[] columns = {"ID", "Type", "Category", "Title", "Published Date", "Image"};
+        // OOP PRINCIPLE: INHERITANCE & POLYMORPHISM (Overrides DefaultTableModel.isCellEditable to lock table cells)
         DefaultTableModel tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -1960,6 +2045,11 @@ public class SinagApp extends JFrame {
         return panel;
     }
 
+    /**
+     * FUNCTION: Add/Edit Educational Content Modal
+     * Handles form validation, proportional image resizing, Base64 encoding for database portability,
+     * and bold text formatting (**text**) before saving to Database.
+     */
     private boolean openContentEditor(Content existing) {
         final boolean[] isSaved = {false};
         final String[] chosenImagePath = {existing == null ? "" : existing.getImagePath()};
@@ -2129,6 +2219,9 @@ public class SinagApp extends JFrame {
         return isSaved[0];
     }
 
+    /**
+     * FUNCTION: Admin Tab for Quiz Questions (Create, Read, Update, Delete)
+     */
     private JPanel createQuizAdminTab() {
         JPanel panel = new JPanel(new BorderLayout(10, 12));
         panel.setBackground(Color.WHITE);
@@ -2212,6 +2305,10 @@ public class SinagApp extends JFrame {
         return panel;
     }
 
+    /**
+     * FUNCTION: Add/Edit Quiz Question Modal
+     * Validates all 4 multiple-choice options, correct answer key, and explanation before saving.
+     */
     private boolean openQuestionEditor(QuizQuestion existing) {
         final boolean[] isSaved = {false};
         String[] choices = existing == null ? new String[]{"", "", "", ""} : existing.getChoices();
@@ -2297,6 +2394,9 @@ public class SinagApp extends JFrame {
     // 7. CUSTOM GRAPHICS COMPONENTS & UI HELPERS
     // =========================================================================
 
+    /**
+     * FUNCTION: Applies Consistent Styling & Alternating Row Colors to Admin JTables
+     */
     private JTable styleModernTable(JTable table) {
         table.setRowHeight(30);
         table.setFont(new Font("SansSerif", Font.PLAIN, 12));
@@ -2308,6 +2408,7 @@ public class SinagApp extends JFrame {
         table.getTableHeader().setBackground(SIDEBAR_BG);
         table.getTableHeader().setForeground(NAVY_BOTTOM);
 
+        // OOP PRINCIPLE: POLYMORPHISM (Overrides DefaultTableCellRenderer to alternate row striping)
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object val, boolean sel, boolean focus, int row, int col) {
@@ -2322,6 +2423,9 @@ public class SinagApp extends JFrame {
         return table;
     }
 
+    /**
+     * FUNCTION: Helper Container for Page Headers
+     */
     private JPanel createPageContainer(String title, String subtitle) {
         JPanel page = new JPanel(new BorderLayout(12, 16));
         page.setOpaque(false);
@@ -2347,6 +2451,9 @@ public class SinagApp extends JFrame {
         return page;
     }
 
+    /**
+     * FUNCTION: Helper Factory for Solid Admin Action Buttons
+     */
     private JButton createStyledButton(String text, Color bgColor) {
         JButton btn = new JButton(text);
         btn.setFont(new Font("SansSerif", Font.BOLD, 11));
@@ -2360,11 +2467,17 @@ public class SinagApp extends JFrame {
         return btn;
     }
 
+    /**
+     * FUNCTION: Sanitizes Special Characters (<, >, &) Before HTML Rendering
+     */
     private String escapeHtml(String text) {
         if (text == null) return "";
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
+    /**
+     * FUNCTION: Converts Plain Text + **Bold** Markdown into Styled HTML for JEditorPane
+     */
     private String formatBodyAsHtml(String rawBody) {
         String safe = escapeHtml(rawBody == null ? "" : rawBody);
         safe = safe.replaceAll("\\*\\*(.+?)\\*\\*", "<b>$1</b>");
@@ -2372,6 +2485,10 @@ public class SinagApp extends JFrame {
         return "<html><body style='margin:0; padding:0; width:100%; line-height:1.45; text-align:justify;'>" + safe + "</body></html>";
     }
 
+    /**
+     * FUNCTION: Switches the Active View in the Central Workspace
+     * Stops any active quiz countdown timer before swapping panels.
+     */
     private void switchMainPage(JPanel newPage) {
         if (questionTimer != null && questionTimer.isRunning()) {
             questionTimer.stop();
@@ -2382,6 +2499,9 @@ public class SinagApp extends JFrame {
         mainContentArea.repaint();
     }
 
+    /**
+     * FUNCTION: Centralized Exception Handler Dialog
+     */
     private void showError(Exception e) {
         JOptionPane.showMessageDialog(this, e.getMessage(), "SINAG Error", JOptionPane.ERROR_MESSAGE);
         e.printStackTrace();
@@ -2389,6 +2509,11 @@ public class SinagApp extends JFrame {
 
     // --- CUSTOM PAINTED UI CLASSES ---
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JPanel and overrides paintComponent(Graphics g) to draw a sky-blue gradient
+     * header banner with a gold icon badge and decorative wave swoosh.
+     */
     private static class ContentPageBanner extends JPanel {
         ContentPageBanner(String symbol, String title, String subtitle, boolean circularBadge) {
             setOpaque(false);
@@ -2466,6 +2591,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JPanel to render the circular SINAG emblem and motto pill on the About page.
+     */
     private class AboutHeroBanner extends JPanel {
         private final ImageIcon logoIcon = loadImageIcon("images/sinag-logo.jpg", 98, 98);
 
@@ -2587,6 +2716,12 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: ENCAPSULATION, INHERITANCE & POLYMORPHISM
+     * - Inheritance: Extends JPanel to group a JRadioButton, letter badge, and answer label.
+     * - Encapsulation: Keeps 'state', 'hovered', 'radio', and 'letterBadge' private; controlled via setVisualState().
+     * - Polymorphism: Overrides paintComponent() to dynamically switch colors for DEFAULT, SELECTED, CORRECT, WRONG, and ELIMINATED states.
+     */
     private static class QuizOptionCard extends JPanel {
         enum State { DEFAULT, SELECTED, CORRECT, WRONG, ELIMINATED }
 
@@ -2751,6 +2886,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JComponent and overrides paintComponent() to draw the vector globe & water droplet graphic in the Quiz.
+     */
     private static class EarthWaterIllustration extends JComponent {
         EarthWaterIllustration() {
             setOpaque(false);
@@ -2797,6 +2936,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JPanel to render each Content item in the left sidebar list, highlighting selected items in gold.
+     */
     private static class ContentListItemCard extends JPanel {
         private final boolean selected;
 
@@ -2869,57 +3012,12 @@ public class SinagApp extends JFrame {
         }
     }
 
-    private static class CommunityIllustrationFooter extends JPanel {
-        CommunityIllustrationFooter() {
-            setOpaque(false);
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-
-            int w = getWidth();
-            int h = getHeight();
-            Shape clip = new RoundRectangle2D.Double(0, 4, w, h - 4, 16, 16);
-            g2.setClip(clip);
-
-            g2.setPaint(new GradientPaint(0, 4, new Color(166, 212, 248), 0, h, new Color(214, 236, 252)));
-            g2.fillRect(0, 4, w, h);
-
-            g2.setColor(new Color(110, 166, 218));
-            Path2D hills = new Path2D.Double();
-            hills.moveTo(0, h * 0.62);
-            hills.curveTo(w * 0.28, h * 0.35, w * 0.65, h * 0.52, w, h * 0.42);
-            hills.lineTo(w, h);
-            hills.lineTo(0, h);
-            hills.closePath();
-            g2.fill(hills);
-
-            g2.setColor(new Color(44, 138, 86));
-            g2.fillRoundRect(-10, (int) (h * 0.72), w + 20, h, 24, 24);
-
-            int hx = (int) (w * 0.28);
-            int hy = (int) (h * 0.44);
-            g2.setColor(new Color(252, 243, 218));
-            g2.fillRect(hx, hy + 14, 62, 30);
-            g2.setColor(new Color(28, 72, 128));
-            Polygon roof = new Polygon(
-                new int[]{hx - 6, hx + 31, hx + 68},
-                new int[]{hy + 15, hy, hy + 15},
-                3
-            );
-            g2.fillPolygon(roof);
-
-            g2.setColor(SOLAR_GOLD);
-            g2.fillRect(hx + 12, hy + 21, 10, 10);
-            g2.fillRect(hx + 40, hy + 21, 10, 10);
-
-            g2.setClip(null);
-            g2.dispose();
-        }
-    }
-
+    /**
+     * OOP PRINCIPLE: ENCAPSULATION, INHERITANCE & POLYMORPHISM
+     * - Encapsulation: 'image', 'maxDisplayWidth', and 'maxDisplayHeight' are private; updated via setImage().
+     * - Inheritance & Polymorphism: Extends JPanel and overrides getPreferredSize() and paintComponent()
+     *   to scale images proportionally without stretching or distortion.
+     */
     private static class RoundedImagePreview extends JPanel {
         private BufferedImage image;
         private final int maxDisplayWidth;
@@ -3005,6 +3103,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JPanel to paint the rounded light-blue workspace container inside the navy frame.
+     */
     private static class RoundedWorkspacePanel extends JPanel {
         RoundedWorkspacePanel() {
             setOpaque(false);
@@ -3021,6 +3123,12 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: ENCAPSULATION, INHERITANCE & POLYMORPHISM
+     * - Inheritance: Extends JButton to inherit click events and rollover detection.
+     * - Encapsulation: 'pageKey' and 'active' are private; state changes via setActive().
+     * - Polymorphism: Overrides paintComponent() to render a gold gradient pill when active.
+     */
     private static class NavPillButton extends JButton {
         private final String pageKey;
         private boolean active = false;
@@ -3064,6 +3172,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JButton and overrides paintComponent() to draw stadium-pill buttons with hover states.
+     */
     private static class PillButton extends JButton {
         private Color baseColor;
         private Color hoverColor;
@@ -3100,6 +3212,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JPanel to draw the Home hero drought image blended with a navy gradient overlay.
+     */
     private class HeroBannerPanel extends JPanel {
         private BufferedImage backgroundImage;
 
@@ -3146,6 +3262,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JPanel to draw the semi-transparent glassmorphic weather card.
+     */
     private static class GlassWeatherPanel extends JPanel {
         GlassWeatherPanel() {
             setOpaque(false);
@@ -3166,6 +3286,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JLabel to paint a custom vector sun-and-cloud weather icon.
+     */
     private static class SunCloudGraphic extends JLabel {
         SunCloudGraphic() {
             setOpaque(false);
@@ -3190,6 +3314,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JPanel to draw pastel gradient module cards with hover border glow.
+     */
     private static class GradientModuleCard extends JPanel {
         private final ModuleCardStyle style;
         private boolean hovered = false;
@@ -3230,6 +3358,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & POLYMORPHISM
+     * Extends JPanel to draw the gold reminder bar with a city-skyline silhouette at the bottom of Home.
+     */
     private static class ReminderBannerPanel extends JPanel {
         ReminderBannerPanel() {
             setOpaque(false);
@@ -3260,6 +3392,11 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: INHERITANCE & ABSTRACTION
+     * Extends JPanel and implements the Scrollable interface contract so JScrollPane
+     * automatically tracks viewport width (wrapping HTML text without horizontal scrollbars).
+     */
     private static class ScrollablePanel extends JPanel implements Scrollable {
         @Override
         public Dimension getPreferredScrollableViewportSize() {
@@ -3283,6 +3420,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * OOP PRINCIPLE: ENCAPSULATION, INHERITANCE & POLYMORPHISM
+     * Reusable rounded card container encapsulating cornerRadius, fillColor, and borderColor.
+     */
     private static class RoundedPanel extends JPanel {
         private final int cornerRadius;
         private Color fillColor;
@@ -3308,6 +3449,10 @@ public class SinagApp extends JFrame {
         }
     }
 
+    /**
+     * FUNCTION: Application Entry Point
+     * Launches SinagApp safely on the Swing Event Dispatch Thread (EDT).
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             try {
