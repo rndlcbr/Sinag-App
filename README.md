@@ -315,9 +315,19 @@ classDiagram
 
 ## 🤝 Project Contributors
 
-| # | Photo | Member Name |
-| :-: | :-: | :--- |
-| **1** | <img src="https://github.com/user-attachments/assets/c91a2724-a94a-49ed-8352-98fd239ed15e" width="100" height="100" alt="Cabrera, Dwyane Lloyd D." /> | **Cabrera, Dwyane Lloyd D.** |
-| **2** | <img src="https://github.com/user-attachments/assets/e6e9d138-1d25-4e14-bc37-2d5b0513e7f2" width="100" height="100" alt="Ramirez, Fatima C." /> | **Ramirez, Fatima C.** |
-| **3** | <img src="https://github.com/user-attachments/assets/47b29f7e-3255-43c3-b85b-f0543997696d" width="100" height="100" alt="Villanueva, Adrian Justine M." /> | **Villanueva, Adrian Justine M.** |
-    
+<table>
+  <tr>
+    <td align="center" width="220">
+      <img src="https://github.com/user-attachments/assets/c91a2724-a94a-49ed-8352-98fd239ed15e" width="180" height="180" alt="Cabrera, Dwyane Lloyd D." /><br />
+      <b>1. Cabrera, Dwyane Lloyd D.</b>
+    </td>
+    <td align="center" width="220">
+      <img src="https://github.com/user-attachments/assets/e6e9d138-1d25-4e14-bc37-2d5b0513e7f2" width="180" height="180" alt="Ramirez, Fatima C." /><br />
+      <b>2. Ramirez, Fatima C.</b>
+    </td>
+    <td align="center" width="220">
+      <img src="https://github.com/user-attachments/assets/47b29f7e-3255-43c3-b85b-f0543997696d" width="180" height="180" alt="Villanueva, Adrian Justine M." /><br />
+      <b>3. Villanueva, Adrian Justine M.</b>
+    </td>
+  </tr>
+</table>
